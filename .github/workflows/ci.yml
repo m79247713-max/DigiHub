@@ -38,11 +38,13 @@ jobs:
         with:
           gradle-version: 8.9
       - run: gradle :apps:android:assembleDebug
+      - name: Locate debug APK
+        run: find . -type f -name '*.apk' -print
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: DigiHub-debug-apk
-          path: apps/android/build/outputs/apk/debug/app-debug.apk
+          path: '**/build/outputs/apk/**/*.apk'
           if-no-files-found: error
           retention-days: 14
 
