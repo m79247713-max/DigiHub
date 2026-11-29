@@ -57,7 +57,16 @@
 - Public client uses the project's publishable key only. No secret/service-role key is embedded in the clients or repository.
 - Web client now has a project URL/key fallback and authenticated cloud sync for planner tasks, calendar events and study sessions. Upserts and planner deletions are sent to the owner-scoped RLS tables.
 - Android now has native email/password sign-in/sign-up, session restore/refresh and sign-out through Supabase Auth REST endpoints.
-- Android cloud sync is NOT implemented yet; Android planner, calendar and study features remain local-only.
-- CI for latest integration changes: pending at handoff; latest run link: https://github.com/m79247713-max/DigiHub/actions/runs/46291571882. Do not claim this batch passes until its jobs complete.
+- Android now uploads/merges planner tasks and study sessions with owner-scoped RLS. Calendar events remain local-only; task deletion tombstones and continuous background/offline retry are not yet implemented. This first sync pass is not yet runtime-verified.
+- Latest Android sync code commits: `d1ee15203111cf1258a7f782be283592716a8100` (MainActivity integration) and `21fd3e2046a5dac49dab9b2959f00f0b3e63e887` (JSON array import). GitHub combined commit status currently returns no statuses; no passing build has been confirmed for these commits.
 - Remaining live security advisor findings include three authenticated SECURITY DEFINER RPC warnings and disabled leaked-password protection. These require review/configuration; do not describe the project as fully security-audited.
 - Official logo asset remains absent from the repository.
+
+
+## Android cloud sync implementation update (2026-11-29)
+- Added UUID identities to locally stored planner tasks and study sessions while retaining compatibility with old local JSON records (IDs are generated when older records are loaded).
+- Added authenticated PostgREST upsert/read/merge for `planner_entries` and `study_sessions`; owner ID is taken from the authenticated session and server-side RLS remains the authorization boundary.
+- Sync merges remote rows into local rows and persists the merged result, preserving local records if the network call fails.
+- Scope is intentionally limited: calendar events are not yet synced; local task deletion is not yet propagated as a cloud tombstone; there is no periodic/background retry or conflict-resolution UI.
+- No real Android login/sync session or emulator test was run. Latest GitHub commit status endpoint returned an empty statuses array, so CI is unverified.
+- Android refresh/access tokens are still stored in ordinary SharedPreferences and must be moved to encrypted storage before production.
