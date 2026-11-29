@@ -2,6 +2,33 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 type Task = { id: string; title: string; done: boolean };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
+type CalendarEvent = { id: string; title: string; date: string };
+const EVENTS_KEY = "digihub.calendar.events.v1";
+const persianParts = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric" });
+function persianDay(date: Date) {
+  return Number(persianParts.formatToParts(date).find((part) => part.type === "day")?.value ?? 1);
+}
+function persianMonthStart(date: Date) {
+  const cursor = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  while (persianDay(cursor) !== 1) cursor.setDate(cursor.getDate() - 1);
+  return cursor;
+}
+function shiftPersianMonth(start: Date, direction: -1 | 1) {
+  const probe = new Date(start);
+  probe.setDate(probe.getDate() + direction * 20);
+  return persianMonthStart(probe);
+}
+function localDateKey(date: Date) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+}
+function fromDateKey(key: string) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day, 12);
+}
+function persianDateLabel(date: Date) {
+  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(date);
+}
+
 const TASKS_KEY = "digihub.planner.tasks.v1";
 const SESSIONS_KEY = "digihub.study.sessions.v1";
 
@@ -28,6 +55,10 @@ export default function App() {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [sessions, setSessions] = useState<StudySession[]>(() => readJson(SESSIONS_KEY, []));
+  const [events, setEvents] = useState<CalendarEvent[]>(() => readJson(EVENTS_KEY, []));
+  const [eventDraft, setEventDraft] = useState("");
+  const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
+  const [visibleMonth, setVisibleMonth] = useState(() => persianMonthStart(new Date()));
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const todaySeconds = useMemo(() => {
     const today = new Date().toDateString();
@@ -37,6 +68,20 @@ export default function App() {
 
   useEffect(() => { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); }, [tasks]);
   useEffect(() => { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); }, [sessions]);
+  useEffect(() => { localStorage.setItem(EVENTS_KEY, JSON.stringify(events)); }, [events]);
+  const calendarCells = useMemo(() => {
+    const first = new Date(visibleMonth);
+    const next = shiftPersianMonth(first, 1);
+    const count = Math.round((next.getTime() - first.getTime()) / 86400000);
+    const offset = (first.getDay() + 1) % 7;
+    return [...Array.from({ length: offset }, () => null), ...Array.from({ length: count }, (_, index) => {
+      const date = new Date(first);
+      date.setDate(first.getDate() + index);
+      return date;
+    })];
+  }, [visibleMonth]);
+  const selectedEvents = events.filter((event) => event.date === selectedDate);
+  const monthLabel = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long" }).format(visibleMonth);
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
@@ -74,6 +119,42 @@ export default function App() {
         <p className="eyebrow">فضای دانش‌آموزی</p>
         <h1>هر روز، یک قدم جلوتر.</h1>
         <p>برنامه‌ریزی کن، متمرکز درس بخوان و روند پیشرفتت را ثبت کن.</p>
+      </section>
+      <section className="calendar-card">
+        <div className="planner-heading">
+          <div><h2>تقویم شمسی</h2><p>{persianDateLabel(fromDateKey(selectedDate))}</p></div>
+          <div className="month-controls">
+            <button type="button" onClick={() => setVisibleMonth((month) => shiftPersianMonth(month, -1))}>ماه قبل</button>
+            <strong>{monthLabel}</strong>
+            <button type="button" onClick={() => setVisibleMonth((month) => shiftPersianMonth(month, 1))}>ماه بعد</button>
+          </div>
+        </div>
+        <div className="calendar-grid calendar-weekdays">
+          {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((day) => <span key={day}>{day}</span>)}
+        </div>
+        <div className="calendar-grid">
+          {calendarCells.map((date, index) => date ? (
+            <button key={localDateKey(date)} type="button" className={selectedDate === localDateKey(date) ? "calendar-day selected" : "calendar-day"} onClick={() => setSelectedDate(localDateKey(date))}>
+              <span>{persianDay(date)}</span>
+              {events.some((event) => event.date === localDateKey(date)) && <i />}
+            </button>
+          ) : <span className="calendar-empty" key={"empty-" + index} />)}
+        </div>
+        <form className="event-form" onSubmit={(event) => {
+          event.preventDefault();
+          const title = eventDraft.trim();
+          if (!title) return;
+          setEvents((current) => [...current, { id: crypto.randomUUID(), title, date: selectedDate }]);
+          setEventDraft("");
+        }}>
+          <input value={eventDraft} onChange={(event) => setEventDraft(event.target.value)} placeholder="رویداد، امتحان یا کلاس جدید" aria-label="عنوان رویداد" />
+          <button type="submit" disabled={!eventDraft.trim()}>ثبت رویداد</button>
+        </form>
+        <div className="event-list">
+          {selectedEvents.length === 0 ? <p className="empty">برای این روز رویدادی ثبت نشده است.</p> : selectedEvents.map((event) => (
+            <div className="event-row" key={event.id}><span>{event.title}</span><button type="button" onClick={() => setEvents((current) => current.filter((item) => item.id !== event.id))}>حذف</button></div>
+          ))}
+        </div>
       </section>
       <section className="study-card">
         <div className="planner-heading">
