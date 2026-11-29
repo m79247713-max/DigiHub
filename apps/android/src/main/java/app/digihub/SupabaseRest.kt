@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 data class DigiHubSession(val accessToken: String, val refreshToken: String, val userId: String, val email: String)
 
 class SupabaseRest(context: Context) {
-    private val prefs = context.getSharedPreferences("digihub_auth", Context.MODE_PRIVATE)
+    private val tokenStore = SecureTokenStore(context)
     private val baseUrl = BuildConfig.SUPABASE_URL
     private val apiKey = BuildConfig.SUPABASE_PUBLISHABLE_KEY
 
@@ -56,8 +56,8 @@ class SupabaseRest(context: Context) {
     }
 
     suspend fun restoreSession(): DigiHubSession? = withContext(Dispatchers.IO) {
-        val access = prefs.getString("access_token", null) ?: return@withContext null
-        val refresh = prefs.getString("refresh_token", null) ?: ""
+        val access = tokenStore.get("access_token") ?: return@withContext null
+        val refresh = tokenStore.get("refresh_token") ?: ""
         try {
             val user = request("/auth/v1/user", "GET", token = access)
             DigiHubSession(access, refresh, user.getString("id"), user.optString("email"))
@@ -72,14 +72,15 @@ class SupabaseRest(context: Context) {
     suspend fun signOut() = withContext(Dispatchers.IO) {
         val access = prefs.getString("access_token", null)
         if (access != null) runCatching { request("/auth/v1/logout", "POST", token = access) }
-        prefs.edit().clear().apply()
+        tokenStore.clear()
     }
 
     private fun save(json: JSONObject): DigiHubSession {
         val access = json.getString("access_token")
         val refresh = json.optString("refresh_token")
         val user = json.getJSONObject("user")
-        prefs.edit().putString("access_token", access).putString("refresh_token", refresh).apply()
+        tokenStore.put("access_token", access)
+        tokenStore.put("refresh_token", refresh)
         return DigiHubSession(access, refresh, user.getString("id"), user.optString("email"))
     }
     suspend fun syncPlannerAndSessions(session: DigiHubSession, localTasks: JSONArray, localSessions: JSONArray): JSONObject = withContext(Dispatchers.IO) {
