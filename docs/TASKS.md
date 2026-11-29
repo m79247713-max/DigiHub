@@ -52,3 +52,15 @@
 Latest fully successful CI run: [46284082488](https://github.com/m79247713-max/DigiHub/actions/runs/46284082488), commit `04e392bd2a36999a4748f21d86b1d8ceb16ce64a`.
 
 All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimplemented Phase 1 domains remain on the roadmap; nothing has been silently removed.
+
+## Live Supabase connection update (2026-11-29)
+- [x] Connect project `cxhoyoeqmgnbsbpnkqsc` and apply the DigiHub schema migrations.
+- [x] Preserve the existing Auth account and admin role; archive the legacy profiles/support tables in the private schema.
+- [x] Verify 21 public application tables, RLS enabled on all, zero anonymous table grants, and admin role resolution.
+- [x] Configure the Web client with the project's public publishable key; keep secret/service-role keys out of client code.
+- [x] Enable Web cloud sync for planner tasks, calendar events and study sessions for authenticated users.
+- [x] Add native Android email/password sign-in, sign-up, persisted refreshable session and sign-out.
+- [ ] Implement Android cloud sync and conflict-safe offline reconciliation.
+- [ ] Finish live Auth settings hardening, including leaked-password protection.
+- [ ] Reassess remaining SECURITY DEFINER advisor warnings and add behavioral authorization tests.
+- [ ] Run CI for the latest integration commit and resolve any failures before distributing a new APK.
