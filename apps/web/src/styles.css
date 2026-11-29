@@ -171,3 +171,24 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .admin-user-actions button:disabled { opacity: .4; }
 .admin-user-actions .delete { background: #343b58; }
 @media (max-width: 650px) { .admin-user { align-items: flex-start; flex-direction: column; } }
+
+.practice-exam-card { margin: 18px 0; padding: 24px; border: 1px solid #303755; border-radius: 20px; background: #171d34; }
+.exam-setup { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin: 15px 0; }
+.exam-setup label { display: grid; gap: 6px; color: #a6abc6; font-size: 12px; }
+.exam-setup select { padding: 9px 12px; border: 1px solid #41496c; border-radius: 9px; color: #fff; background: #101426; }
+.exam-setup button, .exam-submit { padding: 10px 15px; border: 0; border-radius: 9px; color: #fff; background: #6952c9; cursor: pointer; }
+.exam-setup button:disabled { opacity: .4; }
+.exam-running-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px; border-radius: 9px; background: #292449; color: #d9d5f3; }
+.exam-question-list { display: grid; gap: 12px; margin: 14px 0; }
+.exam-question, .exam-review-item { padding: 14px; border: 1px solid #303755; border-radius: 11px; background: #1d2540; }
+.exam-question h3 { margin: 0 0 10px; font-size: 14px; line-height: 1.9; }
+.exam-option { display: flex; align-items: center; gap: 9px; padding: 9px; margin: 5px 0; border: 1px solid #303755; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.exam-option.selected { border-color: #a58aff; background: #292449; }
+.exam-option input { accent-color: #a58aff; }
+.exam-submit { width: 100%; }
+.exam-result, .exam-history { margin-top: 15px; padding: 13px; border-radius: 10px; background: #1d2540; }
+.exam-result > strong { color: #c7baff; font-size: 20px; }
+.exam-review-item { margin-top: 9px; line-height: 1.8; font-size: 13px; }
+.exam-review-item small { color: #a6abc6; }
+.exam-history p { color: #c4c8dc; font-size: 12px; }
+@media (max-width: 520px) { .practice-exam-card { padding: 16px; } .exam-setup { align-items: stretch; flex-direction: column; } }
