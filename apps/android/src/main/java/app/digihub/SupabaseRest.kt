@@ -70,7 +70,7 @@ class SupabaseRest(context: Context) {
     }
 
     suspend fun signOut() = withContext(Dispatchers.IO) {
-        val access = prefs.getString("access_token", null)
+        val access = tokenStore.get("access_token")
         if (access != null) runCatching { request("/auth/v1/logout", "POST", token = access) }
         tokenStore.clear()
     }
