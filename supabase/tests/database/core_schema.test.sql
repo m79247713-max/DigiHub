@@ -1,6 +1,6 @@
 begin;
 
-select plan(19);
+select plan(22);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -30,5 +30,7 @@ select has_table('public', 'library_resources', 'educational library catalogue e
 select ok((select relrowsecurity from pg_class where oid = 'public.library_resources'::regclass), 'library catalogue has RLS enabled');
 select has_table('public', 'competition_events', 'scientific competitions catalogue exists');
 select has_table('public', 'portfolio_items', 'student portfolio table exists');
+select has_table('public', 'competition_registrations', 'competition registrations table exists');
+select has_table('public', 'notifications', 'private notifications table exists');
 select * from finish();
 rollback;
