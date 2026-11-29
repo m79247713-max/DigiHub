@@ -159,6 +159,7 @@ private fun DigiHubApp(context: Context) {
                     }
                 }
                 Spacer(Modifier.height(4.dp))
+                AnalyticsPanel(sessions.map { Triple(it.subject, it.seconds, it.endedAt) })
                 CalendarPlanner(context)
                 StudyTools(context)
                 PersonalQuestionBank(context)
