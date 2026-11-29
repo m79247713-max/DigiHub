@@ -24,7 +24,8 @@ private val backupGroups = mapOf(
     "digihub_planner" to listOf("tasks", "study_sessions"),
     "digihub_calendar" to listOf("events"),
     "digihub_study_tools" to listOf("notes", "mistakes"),
-    "digihub_question_bank" to listOf("questions")
+    "digihub_question_bank" to listOf("questions"),
+    "digihub_practice_exam" to listOf("active", "active_answers", "end_at", "last_score")
 )
 
 @Composable
