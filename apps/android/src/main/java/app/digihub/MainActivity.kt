@@ -243,7 +243,7 @@ private fun DigiHubApp(context: Context) {
                 }
                 Spacer(Modifier.height(4.dp))
                 AnalyticsPanel(sessions.map { Triple(it.subject, it.seconds, it.endedAt) })
-                CalendarPlanner(context)
+                CalendarPlanner(context, authSession, authClient)
                 StudyTools(context)
                 PersonalQuestionBank(context)
                 PracticeExam(context)
@@ -283,6 +283,11 @@ private fun DigiHubApp(context: Context) {
                             Button(onClick = {
                                 tasks.removeAt(index)
                                 persistTasks()
+                                val signedIn = authSession
+                                if (signedIn != null) authScope.launch {
+                                    runCatching { authClient.deletePlannerRows(signedIn, listOf(task.id)) }
+                                        .onFailure { cloudSyncMessage = "حذف ابری انجام نشد؛ کار فقط از دستگاه حذف شد." }
+                                }
                             }) { Text("حذف") }
                         }
                     }
