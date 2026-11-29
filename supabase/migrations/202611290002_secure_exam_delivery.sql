@@ -1,3 +1,17 @@
+create or replace function public.protect_exam_attempt_server_fields()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.score := null;
+  new.result_payload := null;
+  new.submitted_at := null;
+  new.status := 'in_progress';
+  return new;
+end;
+$$;
+
 -- Secure exam delivery: student answers are isolated from answer keys and writable only during an active attempt.
 alter table public.exam_attempts
   add column status text not null default 'in_progress'
@@ -27,7 +41,7 @@ create policy "attempt_answers_student_insert_own" on public.exam_attempt_answer
         and (e.duration_seconds is null or now() < a.started_at + make_interval(secs => e.duration_seconds)))
     and exists (select 1 from public.exam_questions eq
       where eq.exam_id = (select a.exam_id from public.exam_attempts a where a.id = attempt_id)
-        and eq.question_id = question_id)
+        and eq.question_id = public.exam_attempt_answers.question_id)
   );
 create policy "attempt_answers_student_update_own" on public.exam_attempt_answers
   for update to authenticated using (
