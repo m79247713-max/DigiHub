@@ -7,6 +7,8 @@ const BACKUP_KEYS = [
   "digihub.notes.v1",
   "digihub.mistakes.v1",
   "digihub.personal-question-bank.v1",
+  "digihub.practice-exam.active.v1",
+  "digihub.practice-exam.history.v1",
 ] as const;
 
 export default function BackupPanel() {
