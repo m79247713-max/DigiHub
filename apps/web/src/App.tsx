@@ -158,7 +158,12 @@ export default function App() {
         <div className="planner-heading">
           <div><h2>تقویم {calendarMode === "jalali" ? "شمسی" : "میلادی"}</h2><p>{dateLabel(fromDateKey(selectedDate), calendarMode)}</p></div>
           <div className="month-controls">
-            <button type="button" onClick={() => setVisibleMonth((month) => shiftPersianMonth(month, -1))}>ماه قبل</button>
+            <button type="button" onClick={() => {
+              const nextMode = calendarMode === "jalali" ? "gregorian" : "jalali";
+              setCalendarMode(nextMode);
+              setVisibleMonth(calendarMonthStart(new Date(), nextMode));
+            }}>تغییر تقویم</button>
+            <button type="button" onClick={() => setVisibleMonth((month) => shiftCalendarMonth(month, -1, calendarMode))}>ماه قبل</button>
             <strong>{monthLabel}</strong>
             <button type="button" onClick={() => setVisibleMonth((month) => shiftCalendarMonth(month, 1, calendarMode))}>ماه بعد</button>
           </div>
