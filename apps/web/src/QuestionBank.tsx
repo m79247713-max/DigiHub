@@ -43,7 +43,7 @@ export default function QuestionBank() {
     setOptions((items) => items.map((option, i) => i === index ? value : option));
   }
 
-  return <section className="question-bank-card">
+  return <section id="questions" className="question-bank-card">
     <div className="planner-heading"><div><h2>بانک سؤال شخصی</h2><p>سؤال‌های تمرینی خودت را با پاسخ و توضیح ثبت و مرور کن.</p></div><span className="progress">{questions.length} سؤال</span></div>
     <form className="question-form" onSubmit={addQuestion}>
       <div className="question-fields">
