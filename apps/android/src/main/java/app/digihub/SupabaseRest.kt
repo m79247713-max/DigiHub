@@ -83,7 +83,7 @@ class SupabaseRest(context: Context) {
         tokenStore.put("refresh_token", refresh)
         return DigiHubSession(access, refresh, user.getString("id"), user.optString("email"))
     }
-    suspend fun syncPlannerAndSessions(session: DigiHubSession, localTasks: JSONArray, localSessions: JSONArray): JSONObject = withContext(Dispatchers.IO) {
+    suspend fun syncPlannerAndSessions(session: DigiHubSession, localTasks: JSONArray, localSessions: JSONArray, deletedIds: List<String> = emptyList()): JSONObject = withContext(Dispatchers.IO) {
         fun requestArray(path: String): JSONArray {
             val connection = (URL("$baseUrl/rest/v1/$path").openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"; connectTimeout = 15000; readTimeout = 15000
@@ -135,6 +135,7 @@ class SupabaseRest(context: Context) {
                 .put("ended_at", java.time.Instant.ofEpochMilli(endedAt).toString())
                 .put("duration_seconds", seconds).put("session_kind", "study"))
         }
+        deletePlannerRows(session, deletedIds)
         upsert("planner_entries", taskRows)
         upsert("study_sessions", sessionRows)
         val remoteTasks = requestArray("planner_entries?select=id,title,completed_at&owner_id=eq.${session.userId}")
@@ -163,7 +164,7 @@ class SupabaseRest(context: Context) {
         JSONObject().put("tasks", JSONArray(taskMap.values.toList())).put("sessions", JSONArray(sessionMap.values.toList()))
     }
 
-    suspend fun syncCalendarEvents(session: DigiHubSession, localEvents: JSONArray): JSONArray = withContext(Dispatchers.IO) {
+    suspend fun syncCalendarEvents(session: DigiHubSession, localEvents: JSONArray, deletedIds: List<String> = emptyList()): JSONArray = withContext(Dispatchers.IO) {
         fun requestArray(path: String): JSONArray {
             val connection = (URL("$baseUrl/rest/v1/$path").openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"; connectTimeout = 15000; readTimeout = 15000
@@ -178,6 +179,7 @@ class SupabaseRest(context: Context) {
                 JSONArray(body)
             } finally { connection.disconnect() }
         }
+        deletePlannerRows(session, deletedIds)
         if (localEvents.length() > 0) {
             val rows = JSONArray()
             for (i in 0 until localEvents.length()) {
