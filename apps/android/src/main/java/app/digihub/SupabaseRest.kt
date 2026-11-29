@@ -147,8 +147,10 @@ class SupabaseRest(context: Context) {
         }
         for (i in 0 until remoteTasks.length()) {
             val item = remoteTasks.getJSONObject(i)
-            val metadata = runCatching { JSONObject(item.optString("details", "{}")) }.getOrDefault(JSONObject())
-            if (metadata.optString("kind") != "calendar_event") {
+            val details = item.optString("details", "").trim()
+            val metadata = runCatching { JSONObject(details.ifBlank { "{}" }) }.getOrDefault(JSONObject())
+            val kind = metadata.optString("kind")
+            if (kind != "calendar_event") {
                 taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("completed", !item.isNull("completed_at"))
             }
         }
