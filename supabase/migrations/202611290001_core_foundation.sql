@@ -232,12 +232,20 @@ create policy "questions_author_update" on public.questions
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
   ) with check (
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
+    and publication_state in ('draft', 'pending')
   );
-create policy "answer_keys_staff_only" on public.question_answer_keys
+create policy "questions_admin_approval" on public.questions
+  for update to authenticated using (public.has_role(auth.uid(), 'admin'))
+  with check (public.has_role(auth.uid(), 'admin'));
+create policy "answer_keys_question_owner_or_admin" on public.question_answer_keys
   for all to authenticated using (
-    public.has_role(auth.uid(), 'teacher') or public.has_role(auth.uid(), 'admin')
+    public.has_role(auth.uid(), 'admin')
+    or exists (select 1 from public.questions q
+      where q.id = question_id and q.author_id = auth.uid())
   ) with check (
-    public.has_role(auth.uid(), 'teacher') or public.has_role(auth.uid(), 'admin')
+    public.has_role(auth.uid(), 'admin')
+    or exists (select 1 from public.questions q
+      where q.id = question_id and q.author_id = auth.uid())
   );
 
 create policy "exams_visible_when_published" on public.exams
@@ -255,7 +263,11 @@ create policy "exams_author_update" on public.exams
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
   ) with check (
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
+    and state in ('draft', 'scheduled')
   );
+create policy "exams_admin_publish_or_close" on public.exams
+  for update to authenticated using (public.has_role(auth.uid(), 'admin'))
+  with check (public.has_role(auth.uid(), 'admin'));
 create policy "exam_questions_visible_with_published_exam" on public.exam_questions
   for select to authenticated using (
     exists (select 1 from public.exams e where e.id = exam_id and e.state = 'published')
@@ -275,8 +287,28 @@ create policy "attempts_student_read_own" on public.exam_attempts
 create policy "attempts_student_start" on public.exam_attempts
   for insert to authenticated with check (
     student_id = auth.uid()
-    and exists (select 1 from public.exams e where e.id = exam_id and e.state = 'published')
+    and exists (select 1 from public.exams e where e.id = exam_id
+      and e.state = 'published'
+      and (e.opens_at is null or now() >= e.opens_at)
+      and (e.closes_at is null or now() < e.closes_at))
   );
+
+-- Prevent clients from forging scores or submitting server-owned result fields at attempt creation.
+create function public.protect_exam_attempt_server_fields()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  new.score := null;
+  new.result_payload := null;
+  new.submitted_at := null;
+  return new;
+end;
+$;
+create trigger protect_exam_attempt_server_fields
+before insert on public.exam_attempts
+for each row execute function public.protect_exam_attempt_server_fields();
 
 create policy "tickets_owner_or_admin_read" on public.support_tickets
   for select to authenticated using (
