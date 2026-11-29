@@ -1,6 +1,6 @@
 begin;
 
-select plan(27);
+select plan(28);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -52,6 +52,11 @@ select ok(
 select ok(
   exists (select 1 from storage.buckets where id = 'digihub-library' and public = false),
   'educational library bucket is private'
+);
+
+select ok(
+  exists (select 1 from pg_policy where polname = 'competition_registration_withdraw_own'),
+  'students can withdraw their own competition registrations'
 );
 
 select * from finish();
