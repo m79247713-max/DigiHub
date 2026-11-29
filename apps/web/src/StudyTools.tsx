@@ -49,7 +49,7 @@ export default function StudyTools() {
     setMistakes((items) => items.map((current) => current.id === item.id ? { ...current, nextReview: next.toISOString() } : current));
   }
 
-  return <section className="study-tools-card">
+  return <section id="notes" className="study-tools-card">
     <div className="planner-heading">
       <div><h2>یادداشت‌ها و دفتر مرور</h2><p>نکته‌های درسی و اشتباهات پرتکرار را یک‌جا نگه دار.</p></div>
       <span className="progress">{notes.length} یادداشت · {mistakes.length} مورد مرور</span>
