@@ -31,8 +31,8 @@
 - `supabase/bootstrap_admin.sql` explains how the project owner creates the first admin after signup.
 
 ## Critical limitations
-- No live Supabase project is connected or deployed. Web Auth, admin, teacher, library, support, notifications and competition panels remain inactive until Supabase is connected/configured.
-- Android currently uses local persistence; native auth and cloud sync are not yet implemented.
+- Live Supabase project is connected. Web Auth and selected cloud workflows are enabled; not every server-backed module has complete Android/Web runtime coverage.
+- Android native email/password auth, encrypted token storage, and cloud sync for tasks, calendar events and study sessions are implemented. Device runtime and cross-device behavior still need testing.
 - Exam schema supports secure answer storage/submission, but official exam UI, server-side scoring and full authorization tests are not complete.
 - Personal question bank and practice exams are local-only; they are not the secure official exam system.
 - Teacher uploads currently support PDF/PNG/JPEG up to 50 MB; content requires admin approval.
@@ -82,3 +82,12 @@
 - Latest code commits: 2e3c5781b0064555dec6e43ed56e3f55617edc8a (calendar API), 750f43354b650976960624fd066657c46b51fe71 (calendar UI), db6c54482e0bef716a65a6d8d87da6bd2c7ac873 (wire UI), 9043d3d359253f11d7dc32944be4ce3106c94e2e (deletion processing), 399ab778fdac31644271441283d55758ed42e72a (calendar tombstones), 8d7961bd56dccee8a07d4520c70309e9bdc77667 (filter event rows), dc7f3488fb061368b7a2e39642149e275eb3e2cc (valid session kind), c3c72e801625b99a69f525b34c47b965244e6e26 (password masking).
 - CI has repeatedly been cancelled by rapid successive pushes. A fresh run for the final commit must finish before treating the APK as verified.
 - Remaining limitations: retry currently occurs at authenticated app startup/session change rather than a persistent WorkManager schedule; sync is merge-by-ID, not a timestamp-based conflict resolver; runtime cross-device tests remain outstanding.
+
+## Verified Android sync milestone (2026-11-29)
+- Successful CI run: https://github.com/m79247713-max/DigiHub/actions/runs/46293464093
+- Verified commit: `fb864bd2808572c82035613a587f59ca5ae1dcfe`.
+- CI results: Web production build SUCCESS; Android `:apps:android:assembleDebug` SUCCESS; clean local Supabase migration startup SUCCESS; pgTAP database tests SUCCESS.
+- Debug artifact: `DigiHub-debug-apk`, 9,191,601 bytes, SHA-256 `d1b6c21499e7ffcdb675f8511ff5339c10c457607b1206bb3d64a3c140c6c1b1`, expires 2026-12-13.
+- Android now supports account auth, encrypted token storage, initial cloud merge for tasks/calendar/study sessions, and queued deletion tombstones for tasks/calendar. Calendar event metadata is shared with the Web client.
+- Fixed two Kotlin compile errors (explicit returns in REST array readers), a database enum mismatch for session_kind, calendar/task record mixing, and made the legacy archive migration safe on clean local databases.
+- The CI result verifies compilation and schema tests only. No emulator, physical-device login, live cross-device synchronization, accessibility, or release-signing test has been performed.
