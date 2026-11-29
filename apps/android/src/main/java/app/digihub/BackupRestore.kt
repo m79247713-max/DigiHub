@@ -25,7 +25,7 @@ private val backupGroups = mapOf(
     "digihub_calendar" to listOf("events"),
     "digihub_study_tools" to listOf("notes", "mistakes"),
     "digihub_question_bank" to listOf("questions"),
-    "digihub_practice_exam" to listOf("active", "active_answers", "end_at", "last_score")
+    "digihub_practice_exam" to listOf("active", "active_answers", "last_score")\n)\nprivate val backupLongKeys = mapOf("digihub_practice_exam" to listOf("end_at"))\nprivate val backupArrayKeys = setOf("tasks", "study_sessions", "events", "notes", "mistakes", "questions")\nprivate val backupObjectKeys = setOf("active", "active_answers")\n/*
 )
 
 @Composable
@@ -78,7 +78,7 @@ fun BackupRestore(context: Context) {
                             editor.putString(key, encoded)
                         }
                     }
-                    editor.apply()
+                    backupLongKeys[group]?.forEach { key -> if (values.has(key)) editor.putLong(key, values.getString(key).toLong()) }\n                    editor.apply()
                 }
             }.onSuccess { message = "بازیابی انجام شد. برای بارگذاری داده‌ها، برنامه را دوباره باز کن." }
                 .onFailure { message = it.message ?: "بازیابی ناموفق بود." }
