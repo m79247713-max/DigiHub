@@ -1,10 +1,12 @@
 # Session handoff
 
 ## Current state
-- Default branch is being rebuilt from a clean tree.
-- Previous source snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
-- Android and web starter sources exist; backend is documented but not deployed or connected.
-- No build or automated test has been run as part of this rebuild commit.
+- Clean rebuild committed to `main`; prior snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
+- Android now has a basic local planner: add, complete and delete tasks, persisted with SharedPreferences.
+- Web now has a responsive local planner: add, complete and delete tasks, persisted in browser localStorage.
+- A GitHub Actions workflow was added for Android debug build and web production build. Workflow result has not yet been confirmed.
+- Backend is documented but not deployed or connected.
+- No APK or web artifact has been built and no automated test has been confirmed.
 
 ## Product constraints
 - DigiHub 1.0.0; all 36 domains retained.
@@ -13,10 +15,11 @@
 - Central admin architecture, protected exams, teacher approval, manual support, offline-aware workflows, Persian/English and Jalali/Gregorian.
 
 ## Next exact tasks
-1. Add Gradle wrapper and verify Android build.
-2. Verify web build and add CI.
-3. Add official logo asset when supplied/available; do not redesign it.
-4. Select/configure backend environment without committing secrets.
-5. Start the first tested vertical slice: planner + local persistence + shared API contract.
+1. Confirm CI run and fix any build failures.
+2. Add Gradle wrapper for reproducible local Android builds.
+3. Replace prototype local persistence with structured repositories and tests.
+4. Design shared planner API/schema and connect Android/Web to backend.
+5. Implement Jalali/Gregorian scheduling, time, recurring events and reminders.
+6. Add the official logo asset when available; do not redesign it.
 
-Update after each meaningful commit with actual SHA, changed files, tests run, results and blockers. Never claim unrun tests passed.
+Record actual commit SHAs, changed files, tests and results after each meaningful implementation. Never claim an unrun test passed.
