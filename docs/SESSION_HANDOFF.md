@@ -6,11 +6,13 @@
 - Web now has a responsive local planner: add, complete and delete tasks, persisted in browser localStorage.
 - Web now has a local study desk timer, session history and daily study total; CI passed for the timer implementation.
 - Web now has a Jalali calendar with Persian month navigation and local event add/delete; the Web CI jobs passed for the calendar changes.
-- Android now includes a local study timer, pause/resume, saved session history and daily total; its CI run is still being checked.
+- Android now includes a local study timer, pause/resume, saved session history and daily total; the Android CI build passed.
+- Android and Web now both have a local Jalali month calendar with month navigation and event add/delete; Android build validation is pending.
 - GitHub Actions run 46279883238 completed successfully: web production build and Android debug build both passed.
 - Added initial Supabase/PostgreSQL migration for profiles, role assignments, planner entries, study sessions, teacher submissions, separated question answer keys, exams, attempts, manual support and audit events.
 - RLS is enabled on all created tables; teacher publishing and client-side score forgery protections are included in the migration.
-- Corrected the PL/pgSQL trigger function dollar-quoting and added `supabase/config.toml` plus a pgTAP schema smoke-test scaffold; neither has yet been executed against local Supabase.
+- Corrected the PL/pgSQL trigger function dollar-quoting and added `supabase/config.toml` plus a pgTAP schema smoke-test scaffold.
+- CI now starts a local Supabase stack, applies migrations and runs the schema smoke tests; first run is pending.
 - The migration has NOT been applied to a Supabase project; no backend is deployed or connected.
 - CI built the Android debug target successfully for the study-desk change. CI now uploads the debug APK as a 14-day artifact; the first artifact from the updated workflow is pending. No runtime/UI tests have been run.
 
@@ -25,7 +27,7 @@
 2. Verify the Android study desk CI run, then add Gradle wrapper for reproducible local Android builds.
 3. Replace prototype local persistence with structured repositories and tests.
 4. Design shared planner API/schema and connect Android/Web to backend.
-5. Add Android calendar parity, then implement recurrence and reminders on both platforms.
+5. Verify Android calendar and database CI; then implement recurrence and reminders on both platforms.
 6. Add the official logo asset when available; do not redesign it.
 
 Record actual commit SHAs, changed files, tests and results after each meaningful implementation. Never claim an unrun test passed.
