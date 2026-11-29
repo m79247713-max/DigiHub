@@ -133,7 +133,7 @@ class SupabaseRest(context: Context) {
                 .put("subject", item.optString("subject", "مطالعه آزاد"))
                 .put("started_at", java.time.Instant.ofEpochMilli(endedAt - seconds * 1000L).toString())
                 .put("ended_at", java.time.Instant.ofEpochMilli(endedAt).toString())
-                .put("duration_seconds", seconds).put("session_kind", "study"))
+                .put("duration_seconds", seconds).put("session_kind", "focus"))
         }
         deletePlannerRows(session, deletedIds)
         upsert("planner_entries", taskRows)
