@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,16 +30,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 private data class PlannerTask(val title: String, val completed: Boolean = false)
+private data class StudySession(val subject: String, val seconds: Int, val endedAt: Long)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { DigiHubApp(applicationContext) }
     }
+}
+
+private fun formatDuration(totalSeconds: Int): String {
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    return "%02d:%02d:%02d".format(hours, minutes, seconds)
 }
 
 @Composable
@@ -56,9 +69,24 @@ private fun DigiHubApp(context: Context) {
             }
         }
     }
+    val sessions = remember {
+        mutableStateListOf<StudySession>().apply {
+            val saved = preferences.getString("study_sessions", "[]") ?: "[]"
+            runCatching {
+                val array = JSONArray(saved)
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    add(StudySession(item.optString("subject", "مطالعه آزاد"), item.optInt("seconds"), item.optLong("endedAt")))
+                }
+            }
+        }
+    }
     var draft by remember { mutableStateOf("") }
+    var subject by remember { mutableStateOf("") }
+    var elapsed by remember { mutableStateOf(0) }
+    var running by remember { mutableStateOf(false) }
 
-    fun persist() {
+    fun persistTasks() {
         val array = JSONArray()
         tasks.forEach { task ->
             array.put(JSONObject().put("title", task.title).put("completed", task.completed))
@@ -66,56 +94,113 @@ private fun DigiHubApp(context: Context) {
         preferences.edit().putString("tasks", array.toString()).apply()
     }
 
+    fun persistSessions() {
+        val array = JSONArray()
+        sessions.forEach { session ->
+            array.put(JSONObject().put("subject", session.subject).put("seconds", session.seconds).put("endedAt", session.endedAt))
+        }
+        preferences.edit().putString("study_sessions", array.toString()).apply()
+    }
+
+    LaunchedEffect(running) {
+        while (running) {
+            delay(1000)
+            elapsed += 1
+        }
+    }
+
+    val today = LocalDate.now()
+    val todaySeconds = sessions.filter {
+        Instant.ofEpochMilli(it.endedAt).atZone(ZoneId.systemDefault()).toLocalDate() == today
+    }.sumOf { it.seconds }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(22.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("DigiHub", style = MaterialTheme.typography.headlineLarge)
-                Text("برنامه‌ریز شخصی", style = MaterialTheme.typography.titleLarge)
-                Text("کارهای روزت را ثبت کن و انجام‌شدنشان را پیگیری کن.")
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
-                        modifier = Modifier.weight(1f),
-                        label = { Text("کار جدید") },
-                        singleLine = true
-                    )
+                Text("میز مطالعه", style = MaterialTheme.typography.titleLarge)
+                Text("زمان مطالعه امروز: ${formatDuration(todaySeconds)}")
+                OutlinedTextField(
+                    value = subject,
+                    onValueChange = { subject = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("درس یا موضوع مطالعه") },
+                    singleLine = true
+                )
+                Text(
+                    formatDuration(elapsed),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.displayMedium
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { running = !running }) {
+                        Text(if (running) "مکث" else "شروع مطالعه")
+                    }
                     Button(
+                        enabled = elapsed > 0,
                         onClick = {
-                            val title = draft.trim()
-                            if (title.isNotEmpty()) {
-                                tasks.add(PlannerTask(title))
-                                draft = ""
-                                persist()
-                            }
-                        },
-                        modifier = Modifier.padding(start = 8.dp)
-                    ) { Text("افزودن") }
+                            running = false
+                            sessions.add(0, StudySession(subject.trim().ifEmpty { "مطالعه آزاد" }, elapsed, System.currentTimeMillis()))
+                            while (sessions.size > 100) sessions.removeAt(sessions.lastIndex)
+                            persistSessions()
+                            elapsed = 0
+                        }
+                    ) { Text("پایان و ذخیره") }
                 }
+                Text("جلسه‌های اخیر", style = MaterialTheme.typography.titleMedium)
+                if (sessions.isEmpty()) {
+                    Text("هنوز جلسه‌ای ثبت نشده است.")
+                } else {
+                    sessions.take(5).forEach { session ->
+                        Text("${session.subject}  •  ${formatDuration(session.seconds)}")
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
+                Text("برنامه‌ریز", style = MaterialTheme.typography.titleLarge)
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("کار جدید") },
+                    singleLine = true
+                )
+                Button(
+                    onClick = {
+                        val title = draft.trim()
+                        if (title.isNotEmpty()) {
+                            tasks.add(PlannerTask(title))
+                            draft = ""
+                            persistTasks()
+                        }
+                    },
+                    enabled = draft.isNotBlank()
+                ) { Text("افزودن کار") }
                 val completed = tasks.count { it.completed }
-                Text("پیشرفت امروز: ${completed} از ${tasks.size}")
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("پیشرفت کارها: ${completed} از ${tasks.size}")
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     itemsIndexed(tasks) { index, task ->
                         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(
                                 checked = task.completed,
                                 onCheckedChange = { checked ->
                                     tasks[index] = task.copy(completed = checked)
-                                    persist()
+                                    persistTasks()
                                 }
                             )
                             Text(task.title, modifier = Modifier.weight(1f))
                             Button(onClick = {
                                 tasks.removeAt(index)
-                                persist()
+                                persistTasks()
                             }) { Text("حذف") }
                         }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
                 Text(
                     "اطلاعات این نسخه روی همین دستگاه ذخیره می‌شود؛ همگام‌سازی ابری هنوز متصل نیست.",
                     style = MaterialTheme.typography.bodySmall
