@@ -23,9 +23,12 @@ class SecureTokenStore(context: Context) {
         val legacy = context.getSharedPreferences("digihub_auth", Context.MODE_PRIVATE)
         val oldAccess = legacy.getString("access_token", null)
         val oldRefresh = legacy.getString("refresh_token", null)
-        if (prefs.getString("access_token", null) == null && !oldAccess.isNullOrBlank()) {
-            put("access_token", oldAccess)
-            if (!oldRefresh.isNullOrBlank()) put("refresh_token", oldRefresh)
+        if (!oldAccess.isNullOrBlank()) {
+            if (prefs.getString("access_token", null) == null) {
+                put("access_token", oldAccess)
+                if (!oldRefresh.isNullOrBlank()) put("refresh_token", oldRefresh)
+            }
+            // Never leave the old plaintext copy behind, including when encrypted tokens already exist.
             legacy.edit().clear().apply()
         }
     }
