@@ -25,8 +25,11 @@ private val backupGroups = mapOf(
     "digihub_calendar" to listOf("events"),
     "digihub_study_tools" to listOf("notes", "mistakes"),
     "digihub_question_bank" to listOf("questions"),
-    "digihub_practice_exam" to listOf("active", "active_answers", "last_score")\n)\nprivate val backupLongKeys = mapOf("digihub_practice_exam" to listOf("end_at"))\nprivate val backupArrayKeys = setOf("tasks", "study_sessions", "events", "notes", "mistakes", "questions")\nprivate val backupObjectKeys = setOf("active", "active_answers")\n/*
+    "digihub_practice_exam" to listOf("active", "active_answers", "last_score")
 )
+private val backupLongKeys = mapOf("digihub_practice_exam" to listOf("end_at"))
+private val backupArrayKeys = setOf("tasks", "study_sessions", "events", "notes", "mistakes", "questions")
+private val backupObjectKeys = setOf("active", "active_answers")
 
 @Composable
 fun BackupRestore(context: Context) {
@@ -45,7 +48,17 @@ fun BackupRestore(context: Context) {
                 backupGroups.forEach { (group, keys) ->
                     val prefs = context.getSharedPreferences(group, Context.MODE_PRIVATE)
                     val values = JSONObject()
-                    keys.forEach { key -> values.put(key, prefs.getString(key, "[]") ?: "[]") }
+                    keys.forEach { key ->
+                        val fallback = when {
+                            backupArrayKeys.contains(key) -> "[]"
+                            backupObjectKeys.contains(key) -> "{}"
+                            else -> ""
+                        }
+                        values.put(key, prefs.getString(key, fallback) ?: fallback)
+                    }
+                    backupLongKeys[group]?.forEach { key ->
+                        values.put(key, prefs.getLong(key, 0L).toString())
+                    }
                     data.put(group, values)
                 }
                 root.put("data", data)
@@ -69,16 +82,22 @@ fun BackupRestore(context: Context) {
                 val data = root.getJSONObject("data")
                 backupGroups.forEach { (group, keys) ->
                     val values = data.optJSONObject(group) ?: return@forEach
-                    val prefs = context.getSharedPreferences(group, Context.MODE_PRIVATE)
-                    val editor = prefs.edit()
+                    val editor = context.getSharedPreferences(group, Context.MODE_PRIVATE).edit()
                     keys.forEach { key ->
                         if (values.has(key)) {
                             val encoded = values.getString(key)
-                            JSONArray(encoded)
+                            if (backupArrayKeys.contains(key)) JSONArray(encoded)
+                            if (backupObjectKeys.contains(key)) JSONObject(encoded)
                             editor.putString(key, encoded)
                         }
                     }
-                    backupLongKeys[group]?.forEach { key -> if (values.has(key)) editor.putLong(key, values.getString(key).toLong()) }\n                    editor.apply()
+                    backupLongKeys[group]?.forEach { key ->
+                        if (values.has(key)) {
+                            val value = values.getString(key).toLongOrNull() ?: error("مقدار زمان آزمون معتبر نیست.")
+                            editor.putLong(key, value)
+                        }
+                    }
+                    editor.apply()
                 }
             }.onSuccess { message = "بازیابی انجام شد. برای بارگذاری داده‌ها، برنامه را دوباره باز کن." }
                 .onFailure { message = it.message ?: "بازیابی ناموفق بود." }
