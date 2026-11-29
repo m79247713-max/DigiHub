@@ -150,3 +150,4 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .support-reply p { white-space: pre-wrap; line-height: 1.8; font-size: 13px; }
 .support-reply time { display: block; }
 @media (max-width: 650px) { .support-card { padding: 16px; } .support-layout { grid-template-columns: 1fr; } }
+
