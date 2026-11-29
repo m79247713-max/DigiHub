@@ -163,4 +163,81 @@ class SupabaseRest(context: Context) {
         JSONObject().put("tasks", JSONArray(taskMap.values.toList())).put("sessions", JSONArray(sessionMap.values.toList()))
     }
 
+    suspend fun syncCalendarEvents(session: DigiHubSession, localEvents: JSONArray): JSONArray = withContext(Dispatchers.IO) {
+        fun requestArray(path: String): JSONArray {
+            val connection = (URL("$baseUrl/rest/v1/$path").openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"; connectTimeout = 15000; readTimeout = 15000
+                setRequestProperty("apikey", apiKey)
+                setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+                setRequestProperty("Accept", "application/json")
+            }
+            try {
+                val code = connection.responseCode
+                val body = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                if (code !in 200..299) throw IllegalStateException("خطای دریافت تقویم ($code): $body")
+                JSONArray(body)
+            } finally { connection.disconnect() }
+        }
+        if (localEvents.length() > 0) {
+            val rows = JSONArray()
+            for (i in 0 until localEvents.length()) {
+                val item = localEvents.getJSONObject(i)
+                val date = item.getString("dateKey")
+                val start = java.time.LocalDate.parse(date).atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime().toString()
+                rows.put(JSONObject().put("id", item.getString("id")).put("owner_id", session.userId)
+                    .put("title", item.getString("title"))
+                    .put("details", JSONObject().put("kind", "calendar_event").put("date", date).toString())
+                    .put("starts_at", start).put("is_all_day", true).put("recurrence", JSONObject()))
+            }
+            val connection = (URL("$baseUrl/rest/v1/planner_entries?on_conflict=id").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"; connectTimeout = 15000; readTimeout = 15000; doOutput = true
+                setRequestProperty("apikey", apiKey)
+                setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Prefer", "resolution=merge-duplicates,return=minimal")
+            }
+            try {
+                connection.outputStream.use { it.write(rows.toString().toByteArray(Charsets.UTF_8)) }
+                val code = connection.responseCode
+                if (code !in 200..299) {
+                    val body = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    throw IllegalStateException("خطای ذخیره تقویم ($code): $body")
+                }
+            } finally { connection.disconnect() }
+        }
+        val remote = requestArray("planner_entries?select=id,title,details&owner_id=eq.${session.userId}")
+        val merged = linkedMapOf<String, JSONObject>()
+        for (i in 0 until localEvents.length()) {
+            val item = localEvents.getJSONObject(i)
+            merged[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("dateKey", item.getString("dateKey"))
+        }
+        for (i in 0 until remote.length()) {
+            val item = remote.getJSONObject(i)
+            val meta = runCatching { JSONObject(item.optString("details", "{}")) }.getOrDefault(JSONObject())
+            if (meta.optString("kind") == "calendar_event" && meta.has("date")) {
+                merged[item.getString("id")] = JSONObject().put("id", item.getString("id"))
+                    .put("title", item.getString("title")).put("dateKey", meta.getString("date"))
+            }
+        }
+        JSONArray(merged.values.toList())
+    }
+
+    suspend fun deletePlannerRows(session: DigiHubSession, ids: List<String>) = withContext(Dispatchers.IO) {
+        if (ids.isEmpty()) return@withContext
+        val encoded = ids.joinToString(",")
+        val connection = (URL("$baseUrl/rest/v1/planner_entries?id=in.($encoded)&owner_id=eq.${session.userId}").openConnection() as HttpURLConnection).apply {
+            requestMethod = "DELETE"; connectTimeout = 15000; readTimeout = 15000
+            setRequestProperty("apikey", apiKey)
+            setRequestProperty("Authorization", "Bearer ${session.accessToken}")
+            setRequestProperty("Prefer", "return=minimal")
+        }
+        try {
+            val code = connection.responseCode
+            if (code !in 200..299) {
+                val body = connection.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                throw IllegalStateException("خطای حذف داده ابری ($code): $body")
+            }
+        } finally { connection.disconnect() }
+    }
+
 }
