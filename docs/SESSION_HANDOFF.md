@@ -4,9 +4,11 @@
 - Clean rebuild committed to `main`; prior snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
 - Android now has a basic local planner: add, complete and delete tasks, persisted with SharedPreferences.
 - Web now has a responsive local planner: add, complete and delete tasks, persisted in browser localStorage.
-- A GitHub Actions workflow was added for Android debug build and web production build. Workflow result has not yet been confirmed.
-- Backend is documented but not deployed or connected.
-- No APK or web artifact has been built and no automated test has been confirmed.
+- GitHub Actions run 46279883238 completed successfully: web production build and Android debug build both passed.
+- Added initial Supabase/PostgreSQL migration for profiles, role assignments, planner entries, study sessions, teacher submissions, separated question answer keys, exams, attempts, manual support and audit events.
+- RLS is enabled on all created tables; teacher publishing and client-side score forgery protections are included in the migration.
+- The migration has NOT been applied to a Supabase project; no backend is deployed or connected.
+- CI built the Android debug target, but no APK artifact has yet been published for download. No runtime/UI tests have been run.
 
 ## Product constraints
 - DigiHub 1.0.0; all 36 domains retained.
