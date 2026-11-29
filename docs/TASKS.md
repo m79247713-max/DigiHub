@@ -1,42 +1,54 @@
 # Implementation backlog
 
 ## Foundation
-- [x] Preserve previous repository state in archive branch.
-- [x] Replace default-branch snapshot with clean Android/web/backend foundation.
-- [ ] Add Gradle wrapper and run Android debug build.
-- [x] Run web production build in CI (GitHub Actions run 46279883238).
-- [x] Add Android and web CI workflow.
-- [ ] Add design tokens and official DigiHub logo without redesign.
-- [ ] Confirm backend project, environments and secret management.
-- [x] Add Web Supabase Auth UI and environment-based client; live project credentials are still required.
-- [x] Add environment-configured Supabase JS client and email/password auth UI (requires a real project URL and public anon key to activate).
+- [x] Rebuild the repository from scratch; preserve the prior snapshot in `archive/pre-rebuild-2026-11-29`.
+- [x] Establish Android-native, Web React/TypeScript, Supabase/PostgreSQL and GitHub Actions foundations.
+- [ ] Add a committed Gradle wrapper for reproducible local Android builds.
+- [ ] Integrate the user's official logo asset without redesign.
+- [ ] Connect a real Supabase project and configure environments/secrets safely.
+- [x] Add Web Supabase email/password auth UI and environment-based client.
+- [x] Add first-user profile and student-role provisioning.
+- [x] Add owner-only first-admin bootstrap SQL script.
 
-## First vertical slices
-- [x] Implement a first local planner task flow in Android (add, complete, delete; SharedPreferences persistence).
-- [x] Implement a first local planner task flow in Web (add, complete, delete; browser localStorage persistence).
-- [ ] Replace prototype local persistence with tested data layers and shared backend synchronization.
-- [x] Add local notes, revision notebook and personal multiple-choice question bank in Web and Android.
-- [x] Add local JSON backup/restore in Web and Android.
-- [x] Add Web workspace navigation, role-gated teacher submissions, admin review queue, admin user/role management and manual support ticket threads.
-- [x] Add shared PostgreSQL schema for profiles, roles, planner, study sessions, teacher review, question bank, secure exam attempts/answers, support, notes, revision, library catalogue, competitions, portfolio, notifications and audit.
-- [x] Implement Jalali and Gregorian month views with local event add/delete in Web and Android (recurrence, reminders and cloud sync remain pending).
-- [x] Implement local study timer and session history in Web and Android (background-safe timing and cloud sync remain pending).
-- [x] Add secure exam answer persistence and submission lifecycle to the database schema; server-side scoring and full exam UI remain pending.
-- [x] Add student notes, revision items, library catalogue, competitions, registrations, portfolio and notification schema with RLS.
-- [x] Implement local notes and revision notebook CRUD in Android and Web.
-- [ ] Implement question taxonomy and teacher content approval workflow.
-- [ ] Implement complete exam-taking UI, trusted server-side scoring and authorization tests.
-- [x] Add initial RLS policies, role-check helper and audit table (backend deployment and behavioral authorization tests remain pending).
-- [x] Add local Supabase configuration and pgTAP schema smoke tests (execution status is tracked by CI).
+## Implemented local student features
+- [x] Android and Web planner task CRUD with local persistence.
+- [x] Jalali and Gregorian calendar month views with local event add/delete on Android and Web.
+- [x] Study timer, pause/resume, session history and daily totals on Android and Web.
+- [x] Weekly study analytics on Android and Web.
+- [x] Notes and revision notebook with create/delete and review scheduling on Android and Web.
+- [x] Personal multiple-choice question bank on Android and Web.
+- [x] Timed personal practice exam with answer autosave, timer and local result history on Android and Web.
+- [x] JSON backup/restore on Android and Web, including practice exam state.
+- [ ] Replace local prototype persistence with structured repositories, robust offline sync and conflict resolution.
+
+## Backend and role-based workflows
+- [x] PostgreSQL schema for profiles, roles, planner, study sessions, questions and separate answer keys, exams, attempts and answers, support, notes, revision, library, competitions, portfolio, notifications and audit.
+- [x] RLS enabled across application tables and private library storage.
+- [x] Secure exam attempt lifecycle: server-owned attempt state, active-window answer persistence and submission RPC.
+- [x] Student support ticket conversations with manual staff replies.
+- [x] Teacher text submissions and private PDF/image upload flow with admin approval.
+- [x] Admin content review queue for teacher submissions, questions and library resources.
+- [x] Admin user/role management through audited server-side RPC; prevents revoking the final admin.
+- [x] Admin audit log viewer.
+- [x] Student library viewer for approved resources with short-lived signed URLs.
+- [x] Competition listing, student registration and withdrawal.
+- [x] Authenticated notifications inbox and profile/preferences editor.
+- [ ] Deploy migrations to a real Supabase project and connect Android/Web clients.
+- [ ] Add trusted server-side exam scoring and complete official exam delivery UI.
+- [ ] Add behavioral RLS/authorization tests, beyond current schema/trigger smoke tests.
+- [ ] Complete teacher file management, exam builder, question taxonomy and content versioning.
+- [ ] Implement social/community safety, moderation and messaging workflows.
+- [ ] Implement educational games, skills development, advanced opportunities and remaining roadmap domains.
 
 ## Quality gates
-- [ ] Unit tests for domain rules.
-- [ ] Android build and UI smoke tests (latest question-bank build passed in run 46282319795; later backup/calendar updates await current CI).
-- [x] Configure CI to upload the Android debug APK as a 14-day build artifact (first artifact awaits the next successful run).
-- [x] Web typecheck and production build (multiple recent runs passed).
-- [ ] Behavioral authorization/RLS tests (pgTAP currently verifies schema objects and selected triggers).
-- [x] Add CI job to apply local Supabase migrations and execute pgTAP schema tests (latest migrations include support conversations, audited role management and review-transition audit; current run pending).
-- [ ] Security review for exams, uploads, social and admin.
-- [ ] Release checklist, rollback and migration rehearsal.
+- [x] Web TypeScript check and production build passed in CI.
+- [x] Android debug build passed in CI.
+- [x] Local Supabase migrations applied and pgTAP schema tests passed: 28 assertions.
+- [x] CI uploads a debug APK artifact for 14 days.
+- [ ] Android/Web runtime and UI automation tests.
+- [ ] Security review of exam delivery, uploads, social features and admin workflows.
+- [ ] Release signing, release checklist, rollback and migration rehearsal.
 
-All 36 roadmap domains remain in `PRODUCT_REQUIREMENTS.md`; no domain is silently dropped.
+Latest fully successful CI run: [46284082488](https://github.com/m79247713-max/DigiHub/actions/runs/46284082488), commit `04e392bd2a36999a4748f21d86b1d8ceb16ce64a`.
+
+All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimplemented Phase 1 domains remain on the roadmap; nothing has been silently removed.
