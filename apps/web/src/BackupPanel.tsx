@@ -62,7 +62,7 @@ export default function BackupPanel() {
     }
   }
 
-  return <section className="backup-card">
+  return <section id="backup" className="backup-card">
     <div className="planner-heading"><div><h2>پشتیبان‌گیری و بازیابی</h2><p>نسخه‌ای از داده‌های محلی بساز یا آن‌ها را به این دستگاه برگردان.</p></div></div>
     <div className="backup-actions">
       <button type="button" onClick={exportBackup}>دریافت نسخه پشتیبان</button>
