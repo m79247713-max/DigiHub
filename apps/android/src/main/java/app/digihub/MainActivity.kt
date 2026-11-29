@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -85,6 +88,20 @@ private fun DigiHubApp(context: Context) {
     var subject by remember { mutableStateOf("") }
     var elapsed by remember { mutableStateOf(0) }
     var running by remember { mutableStateOf(false) }
+    val authClient = remember { SupabaseRest(context) }
+    val authScope = rememberCoroutineScope()
+    var authEmail by remember { mutableStateOf("") }
+    var authPassword by remember { mutableStateOf("") }
+    var authName by remember { mutableStateOf("") }
+    var authSession by remember { mutableStateOf<DigiHubSession?>(null) }
+    var authMessage by remember { mutableStateOf("برای همگام‌سازی بین دستگاه‌ها وارد حساب شوید.") }
+    var authBusy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        runCatching { authClient.restoreSession() }
+            .onSuccess { authSession = it; if (it != null) authMessage = "حساب متصل است؛ ${it.email}" }
+            .onFailure { authMessage = it.message ?: "بررسی نشست ناموفق بود." }
+    }
 
     fun persistTasks() {
         val array = JSONArray()
@@ -121,6 +138,39 @@ private fun DigiHubApp(context: Context) {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("DigiHub", style = MaterialTheme.typography.headlineLarge)
+                Text("حساب کاربری", style = MaterialTheme.typography.titleLarge)
+                if (authSession == null) {
+                    OutlinedTextField(value = authName, onValueChange = { authName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام نمایشی (برای ثبت‌نام)") }, singleLine = true)
+                    OutlinedTextField(value = authEmail, onValueChange = { authEmail = it }, modifier = Modifier.fillMaxWidth(), label = { Text("ایمیل") }, singleLine = true)
+                    OutlinedTextField(value = authPassword, onValueChange = { authPassword = it }, modifier = Modifier.fillMaxWidth(), label = { Text("گذرواژه") }, singleLine = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(enabled = !authBusy && authEmail.contains("@") && authPassword.length >= 8, onClick = {
+                            authBusy = true
+                            authScope.launch {
+                                runCatching { authClient.signIn(authEmail, authPassword) }
+                                    .onSuccess { authSession = it; authMessage = "ورود انجام شد؛ ${it.email}" }
+                                    .onFailure { authMessage = it.message ?: "ورود ناموفق بود." }
+                                authBusy = false
+                            }
+                        }) { Text(if (authBusy) "..." else "ورود") }
+                        OutlinedButton(enabled = !authBusy && authEmail.contains("@") && authPassword.length >= 8, onClick = {
+                            authBusy = true
+                            authScope.launch {
+                                runCatching { authClient.signUp(authEmail, authPassword, authName) }
+                                    .onSuccess { authMessage = it; runCatching { authClient.restoreSession() }.onSuccess { authSession = it } }
+                                    .onFailure { authMessage = it.message ?: "ثبت‌نام ناموفق بود." }
+                                authBusy = false
+                            }
+                        }) { Text("ثبت‌نام") }
+                    }
+                } else {
+                    Text("واردشده: ${authSession?.email}")
+                    OutlinedButton(enabled = !authBusy, onClick = {
+                        authBusy = true
+                        authScope.launch { authClient.signOut(); authSession = null; authMessage = "از حساب خارج شدید."; authBusy = false }
+                    }) { Text("خروج از حساب") }
+                }
+                Text(authMessage, style = MaterialTheme.typography.bodySmall)
                 Text("میز مطالعه", style = MaterialTheme.typography.titleLarge)
                 Text("زمان مطالعه امروز: ${formatDuration(todaySeconds)}")
                 OutlinedTextField(
