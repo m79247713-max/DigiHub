@@ -63,7 +63,7 @@ fun CalendarPlanner(context: Context) {
     }
     var eventDraft by remember { mutableStateOf("") }
     val month = remember(monthAnchorMillis) {
-        PersianCalendar(Locale("fa", "IR")).apply {
+        Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
             timeInMillis = monthAnchorMillis
             set(Calendar.DAY_OF_MONTH, 1)
         }
@@ -89,7 +89,7 @@ fun CalendarPlanner(context: Context) {
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Button(onClick = {
-                val previous = PersianCalendar(Locale("fa", "IR")).apply {
+                val previous = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
                     timeInMillis = monthAnchorMillis
                     set(Calendar.DAY_OF_MONTH, 1)
                     add(Calendar.MONTH, -1)
@@ -103,7 +103,7 @@ fun CalendarPlanner(context: Context) {
                 style = MaterialTheme.typography.titleMedium
             )
             Button(onClick = {
-                val next = PersianCalendar(Locale("fa", "IR")).apply {
+                val next = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
                     timeInMillis = monthAnchorMillis
                     set(Calendar.DAY_OF_MONTH, 1)
                     add(Calendar.MONTH, 1)
