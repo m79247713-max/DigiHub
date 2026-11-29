@@ -2,7 +2,6 @@ package app.digihub
 
 import android.content.Context
 import android.icu.util.Calendar
-import android.icu.util.PersianCalendar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -57,7 +56,7 @@ fun CalendarPlanner(context: Context) {
             }
         }
     }
-    val now = remember { PersianCalendar(Locale("fa", "IR")) }
+    val now = remember { Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")) }
     var monthAnchorMillis by remember { mutableStateOf(now.timeInMillis) }
     var selectedDate by remember {
         mutableStateOf(calendarKey(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)))
