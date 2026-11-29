@@ -9,6 +9,7 @@ import AdminSupportPanel from "./AdminSupportPanel";
 import TeacherPanel from "./TeacherPanel";
 import AdminUsersPanel from "./AdminUsersPanel";
 import PracticeExam from "./PracticeExam";
+import AnalyticsPanel from "./AnalyticsPanel";
 
 type Task = { id: string; title: string; done: boolean };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
@@ -125,7 +126,7 @@ export default function App() {
         subject: subject.trim() || "مطالعه آزاد",
         seconds: elapsed,
         endedAt: new Date().toISOString(),
-      }, ...current].slice(0, 100));
+      }, ...current].slice(0, 100));\n      window.dispatchEvent(new Event("digihub:local-data-updated"));
     }
     setElapsed(0);
   }
@@ -136,7 +137,7 @@ export default function App() {
         <div><strong className="brand">DigiHub</strong><span className="subtitle">فضای یکپارچه یادگیری</span></div>
         <span className="version">نسخه ۱.۰.۰</span>
       </header>
-      <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">\n        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a><a href="#support">پشتیبانی</a><a href="#admin-support">پاسخ‌گویی</a><a href="#teacher">معلم</a><a href="#admin-users">کاربران</a>\n      </nav>\n      <section className="welcome">
+      <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">\n        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#analytics">گزارش</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a><a href="#support">پشتیبانی</a><a href="#admin-support">پاسخ‌گویی</a><a href="#teacher">معلم</a><a href="#admin-users">کاربران</a>\n      </nav>\n      <section className="welcome">
         <p className="eyebrow">فضای دانش‌آموزی</p>
         <h1>هر روز، یک قدم جلوتر.</h1>
         <p>برنامه‌ریزی کن، متمرکز درس بخوان و روند پیشرفتت را ثبت کن.</p>
@@ -219,6 +220,7 @@ export default function App() {
       <StudyTools />
       <QuestionBank />
       <PracticeExam />
+      <AnalyticsPanel />
       <BackupPanel />
       <AdminReviewPanel />
       <SupportPanel />
