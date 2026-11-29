@@ -58,6 +58,7 @@ function dateLabel(date: Date, mode: "jalali" | "gregorian") {
 
 const TASKS_KEY = "digihub.planner.tasks.v1";
 const SESSIONS_KEY = "digihub.study.sessions.v1";
+const DELETED_PLANNER_KEY = "digihub.planner.deleted.v1";
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -99,6 +100,17 @@ export default function App() {
         setCloudMessage("برای همگام‌سازی بین دستگاه‌ها وارد حساب شوید.");
         return;
       }
+      const pendingDeletes = readJson<string[]>(DELETED_PLANNER_KEY, []);
+      const deletedIds = new Set(pendingDeletes);
+      if (pendingDeletes.length > 0) {
+        const { error: deleteError } = await supabase
+          .from("planner_entries")
+          .delete()
+          .in("id", pendingDeletes)
+          .eq("owner_id", userId);
+        if (!deleteError) localStorage.setItem(DELETED_PLANNER_KEY, "[]");
+        else setCloudMessage("حذف برخی موارد در صف همگام‌سازی باقی ماند.");
+      }
       const [plannerResult, sessionResult] = await Promise.all([
         supabase.from("planner_entries").select("id,title,details,completed_at,starts_at").eq("owner_id", userId),
         supabase.from("study_sessions").select("id,subject,duration_seconds,ended_at").eq("owner_id", userId).order("ended_at", { ascending: false }).limit(100),
@@ -111,6 +123,7 @@ export default function App() {
       const cloudTasks: Task[] = [];
       const cloudEvents: CalendarEvent[] = [];
       for (const row of plannerResult.data ?? []) {
+        if (deletedIds.has(row.id)) continue;
         let meta: { kind?: string; date?: string } = {};
         try { meta = JSON.parse(row.details || "{}"); } catch { /* keep as task */ }
         if (meta.kind === "calendar_event" && meta.date) cloudEvents.push({ id: row.id, title: row.title, date: meta.date });
@@ -198,6 +211,24 @@ export default function App() {
     setDraft("");
   }
 
+  async function deletePlannerEntry(id: string) {
+    const pending = new Set(readJson<string[]>(DELETED_PLANNER_KEY, []));
+    pending.add(id);
+    localStorage.setItem(DELETED_PLANNER_KEY, JSON.stringify([...pending]));
+    if (!cloudUserId) return;
+    const { error } = await supabase
+      .from("planner_entries")
+      .delete()
+      .eq("id", id)
+      .eq("owner_id", cloudUserId);
+    if (error) {
+      setCloudMessage("حذف ذخیره شد و با اتصال بعدی دوباره همگام می‌شود.");
+      return;
+    }
+    pending.delete(id);
+    localStorage.setItem(DELETED_PLANNER_KEY, JSON.stringify([...pending]));
+  }
+
   function finishSession() {
     setRunning(false);
     if (elapsed > 0) {
@@ -266,7 +297,7 @@ export default function App() {
         </form>
         <div className="event-list">
           {selectedEvents.length === 0 ? <p className="empty">برای این روز رویدادی ثبت نشده است.</p> : selectedEvents.map((event) => (
-            <div className="event-row" key={event.id}><span>{event.title}</span><button type="button" onClick={() => { setEvents((current) => current.filter((item) => item.id !== event.id)); if (cloudUserId) void supabase.from("planner_entries").delete().eq("id", event.id).eq("owner_id", cloudUserId); }}>حذف</button></div>
+            <div className="event-row" key={event.id}><span>{event.title}</span><button type="button" onClick={() => { setEvents((current) => current.filter((item) => item.id !== event.id)); void deletePlannerEntry(event.id); }}>حذف</button></div>
           ))}
         </div>
       </section>
@@ -302,7 +333,7 @@ export default function App() {
             {tasks.map((task) => (
               <li className={task.done ? "task done" : "task"} key={task.id}>
                 <label><input type="checkbox" checked={task.done} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: event.target.checked } : item))} /><span>{task.title}</span></label>
-                <button className="delete" type="button" onClick={() => { setTasks((current) => current.filter((item) => item.id !== task.id)); if (cloudUserId) void supabase.from("planner_entries").delete().eq("id", task.id).eq("owner_id", cloudUserId); }} aria-label={"حذف " + task.title}>حذف</button>
+                <button className="delete" type="button" onClick={() => { setTasks((current) => current.filter((item) => item.id !== task.id)); void deletePlannerEntry(task.id); }} aria-label={"حذف " + task.title}>حذف</button>
               </li>
             ))}
           </ul>
