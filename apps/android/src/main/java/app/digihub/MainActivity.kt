@@ -40,8 +40,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-private data class PlannerTask(val title: String, val completed: Boolean = false)
-private data class StudySession(val subject: String, val seconds: Int, val endedAt: Long)
+private data class PlannerTask(val id: String, val title: String, val completed: Boolean = false)
+private data class StudySession(val id: String, val subject: String, val seconds: Int, val endedAt: Long)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +67,7 @@ private fun DigiHubApp(context: Context) {
                 val array = JSONArray(saved)
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(PlannerTask(item.getString("title"), item.optBoolean("completed")))
+                    add(PlannerTask(item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }, item.getString("title"), item.optBoolean("completed")) )
                 }
             }
         }
@@ -79,7 +79,7 @@ private fun DigiHubApp(context: Context) {
                 val array = JSONArray(saved)
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(StudySession(item.optString("subject", "مطالعه آزاد"), item.optInt("seconds"), item.optLong("endedAt")))
+                    add(StudySession(item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }, item.optString("subject", "مطالعه آزاد"), item.optInt("seconds"), item.optLong("endedAt")))
                 }
             }
         }
@@ -106,7 +106,7 @@ private fun DigiHubApp(context: Context) {
     fun persistTasks() {
         val array = JSONArray()
         tasks.forEach { task ->
-            array.put(JSONObject().put("title", task.title).put("completed", task.completed))
+            array.put(JSONObject().put("id", task.id).put("title", task.title).put("completed", task.completed))
         }
         preferences.edit().putString("tasks", array.toString()).apply()
     }
@@ -114,9 +114,42 @@ private fun DigiHubApp(context: Context) {
     fun persistSessions() {
         val array = JSONArray()
         sessions.forEach { session ->
-            array.put(JSONObject().put("subject", session.subject).put("seconds", session.seconds).put("endedAt", session.endedAt))
+            array.put(JSONObject().put("id", session.id).put("subject", session.subject).put("seconds", session.seconds).put("endedAt", session.endedAt))
         }
         preferences.edit().putString("study_sessions", array.toString()).apply()
+    }
+
+    var cloudSyncMessage by remember { mutableStateOf("داده‌ها فعلاً فقط روی همین دستگاه ذخیره می‌شوند.") }
+    var cloudSyncBusy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(authSession?.userId) {
+        val signedIn = authSession ?: return@LaunchedEffect
+        cloudSyncBusy = true
+        cloudSyncMessage = "در حال همگام‌سازی برنامه‌ریز و جلسات مطالعه…"
+        runCatching {
+            val localTasks = JSONArray().also { array -> tasks.forEach { t -> array.put(JSONObject().put("id", t.id).put("title", t.title).put("completed", t.completed)) } }
+            val localSessions = JSONArray().also { array -> sessions.forEach { s -> array.put(JSONObject().put("id", s.id).put("subject", s.subject).put("seconds", s.seconds).put("endedAt", s.endedAt)) } }
+            authClient.syncPlannerAndSessions(signedIn, localTasks, localSessions)
+        }.onSuccess { merged ->
+            tasks.clear()
+            val mergedTasks = merged.getJSONArray("tasks")
+            for (i in 0 until mergedTasks.length()) {
+                val item = mergedTasks.getJSONObject(i)
+                tasks.add(PlannerTask(item.getString("id"), item.getString("title"), item.optBoolean("completed")))
+            }
+            sessions.clear()
+            val mergedSessions = merged.getJSONArray("sessions")
+            for (i in 0 until mergedSessions.length()) {
+                val item = mergedSessions.getJSONObject(i)
+                sessions.add(StudySession(item.getString("id"), item.optString("subject", "مطالعه آزاد"), item.optInt("seconds"), item.optLong("endedAt")))
+            }
+            persistTasks()
+            persistSessions()
+            cloudSyncMessage = "همگام‌سازی ابری برنامه‌ریز و جلسات مطالعه انجام شد."
+        }.onFailure {
+            cloudSyncMessage = "همگام‌سازی انجام نشد؛ داده‌های محلی حفظ شدند. ${it.message ?: ""}"
+        }
+        cloudSyncBusy = false
     }
 
     LaunchedEffect(running) {
@@ -193,7 +226,7 @@ private fun DigiHubApp(context: Context) {
                         enabled = elapsed > 0,
                         onClick = {
                             running = false
-                            sessions.add(0, StudySession(subject.trim().ifEmpty { "مطالعه آزاد" }, elapsed, System.currentTimeMillis()))
+                            sessions.add(0, StudySession(java.util.UUID.randomUUID().toString(), subject.trim().ifEmpty { "مطالعه آزاد" }, elapsed, System.currentTimeMillis()))
                             while (sessions.size > 100) sessions.removeAt(sessions.lastIndex)
                             persistSessions()
                             elapsed = 0
@@ -227,7 +260,7 @@ private fun DigiHubApp(context: Context) {
                     onClick = {
                         val title = draft.trim()
                         if (title.isNotEmpty()) {
-                            tasks.add(PlannerTask(title))
+                            tasks.add(PlannerTask(java.util.UUID.randomUUID().toString(), title))
                             draft = ""
                             persistTasks()
                         }
@@ -255,7 +288,7 @@ private fun DigiHubApp(context: Context) {
                     }
                 }
                 Text(
-                    "اطلاعات این نسخه روی همین دستگاه ذخیره می‌شود؛ همگام‌سازی ابری هنوز متصل نیست.",
+                    cloudSyncMessage,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
