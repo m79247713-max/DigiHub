@@ -17,10 +17,19 @@ function persianMonthStart(date: Date) {
   while (persianDay(cursor) !== 1) cursor.setDate(cursor.getDate() - 1);
   return cursor;
 }
-function shiftPersianMonth(start: Date, direction: -1 | 1) {
-  const probe = new Date(start);
-  probe.setDate(probe.getDate() + (direction === 1 ? 35 : -1));
-  return persianMonthStart(probe);
+function gregorianMonthStart(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+function calendarMonthStart(date: Date, mode: "jalali" | "gregorian") {
+  return mode === "jalali" ? persianMonthStart(date) : gregorianMonthStart(date);
+}
+function shiftCalendarMonth(start: Date, direction: -1 | 1, mode: "jalali" | "gregorian") {
+  if (mode === "jalali") {
+    const probe = new Date(start);
+    probe.setDate(probe.getDate() + (direction === 1 ? 35 : -1));
+    return persianMonthStart(probe);
+  }
+  return new Date(start.getFullYear(), start.getMonth() + direction, 1);
 }
 function localDateKey(date: Date) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
@@ -29,8 +38,9 @@ function fromDateKey(key: string) {
   const [year, month, day] = key.split("-").map(Number);
   return new Date(year, month - 1, day, 12);
 }
-function persianDateLabel(date: Date) {
-  return new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(date);
+function dateLabel(date: Date, mode: "jalali" | "gregorian") {
+  const locale = mode === "jalali" ? "fa-IR-u-ca-persian" : "fa-IR-u-ca-gregory";
+  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric" }).format(date);
 }
 
 const TASKS_KEY = "digihub.planner.tasks.v1";
@@ -62,6 +72,7 @@ export default function App() {
   const [events, setEvents] = useState<CalendarEvent[]>(() => readJson(EVENTS_KEY, []));
   const [eventDraft, setEventDraft] = useState("");
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
+  const [calendarMode, setCalendarMode] = useState<"jalali" | "gregorian">("jalali");
   const [visibleMonth, setVisibleMonth] = useState(() => persianMonthStart(new Date()));
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const todaySeconds = useMemo(() => {
@@ -75,7 +86,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem(EVENTS_KEY, JSON.stringify(events)); }, [events]);
   const calendarCells = useMemo(() => {
     const first = new Date(visibleMonth);
-    const next = shiftPersianMonth(first, 1);
+    const next = shiftCalendarMonth(first, 1, calendarMode);
     const count = Math.round((next.getTime() - first.getTime()) / 86400000);
     const offset = (first.getDay() + 1) % 7;
     return [...Array.from({ length: offset }, () => null), ...Array.from({ length: count }, (_, index) => {
@@ -85,7 +96,7 @@ export default function App() {
     })];
   }, [visibleMonth]);
   const selectedEvents = events.filter((event) => event.date === selectedDate);
-  const monthLabel = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long" }).format(visibleMonth);
+  const monthLabel = new Intl.DateTimeFormat(calendarMode === "jalali" ? "fa-IR-u-ca-persian" : "fa-IR-u-ca-gregory", { year: "numeric", month: "long" }).format(visibleMonth);
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
@@ -126,11 +137,11 @@ export default function App() {
       </section>
       <section className="calendar-card">
         <div className="planner-heading">
-          <div><h2>تقویم شمسی</h2><p>{persianDateLabel(fromDateKey(selectedDate))}</p></div>
+          <div><h2>تقویم {calendarMode === "jalali" ? "شمسی" : "میلادی"}</h2><p>{dateLabel(fromDateKey(selectedDate), calendarMode)}</p></div>
           <div className="month-controls">
             <button type="button" onClick={() => setVisibleMonth((month) => shiftPersianMonth(month, -1))}>ماه قبل</button>
             <strong>{monthLabel}</strong>
-            <button type="button" onClick={() => setVisibleMonth((month) => shiftPersianMonth(month, 1))}>ماه بعد</button>
+            <button type="button" onClick={() => setVisibleMonth((month) => shiftCalendarMonth(month, 1, calendarMode))}>ماه بعد</button>
           </div>
         </div>
         <div className="calendar-grid calendar-weekdays">
@@ -139,7 +150,7 @@ export default function App() {
         <div className="calendar-grid">
           {calendarCells.map((date, index) => date ? (
             <button key={localDateKey(date)} type="button" className={selectedDate === localDateKey(date) ? "calendar-day selected" : "calendar-day"} onClick={() => setSelectedDate(localDateKey(date))}>
-              <span>{persianDay(date)}</span>
+              <span>{calendarMode === "jalali" ? persianDay(date) : date.getDate()}</span>
               {events.some((event) => event.date === localDateKey(date)) && <i />}
             </button>
           ) : <span className="calendar-empty" key={"empty-" + index} />)}
