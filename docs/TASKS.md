@@ -18,7 +18,8 @@
 - [x] Implement a first Web study timer with local session history and daily total (local-only; backend sync and Android parity remain pending).
 - [ ] Implement question taxonomy and teacher content approval workflow.
 - [ ] Implement secure exam delivery and server-side scoring.
-- [x] Add initial RLS policies, role-check helper and audit table (backend integration and policy tests remain pending).
+- [x] Add initial RLS policies, role-check helper and audit table (backend deployment and behavioral authorization tests remain pending).
+- [x] Add local Supabase configuration and pgTAP core-schema smoke-test scaffold (not yet executed against a local Supabase stack).
 
 ## Quality gates
 - [ ] Unit tests for domain rules.
