@@ -32,3 +32,17 @@ h1 { margin: 12px 0; font-size: clamp(25px, 5vw, 36px); }
 .empty { margin: 22px 0 4px; }
 footer { margin-top: 22px; line-height: 1.8; }
 @media (max-width: 520px) { .shell { padding: 24px 14px; } .welcome { margin-top: 30px; padding: 22px; } .planner { padding: 17px; } .task-form { flex-direction: column; } .task-form button { min-height: 44px; } }
+
+.study-card { margin: 18px 0; padding: 24px; border: 1px solid #303755; border-radius: 20px; background: #171d34; }
+.subject-input { width: 100%; margin-top: 18px; padding: 12px 14px; color: #fff; border: 1px solid #3b4265; border-radius: 11px; background: #101426; }
+.timer-display { margin: 20px 0; text-align: center; font-size: clamp(38px, 8vw, 58px); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 2px; color: #d8ccff; }
+.timer-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.timer-actions button { min-height: 42px; padding: 10px 18px; color: #fff; border: 0; border-radius: 10px; background: #6952c9; cursor: pointer; }
+.timer-actions button.secondary { background: #343b58; }
+.timer-actions button:disabled { opacity: .4; cursor: default; }
+.running-note { color: #d5caff; text-align: center; font-size: 12px; line-height: 1.8; }
+.session-history { margin-top: 22px; border-top: 1px solid #303755; padding-top: 14px; }
+.session-history h3 { margin: 0 0 10px; font-size: 15px; }
+.session-history ul { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+.session-history li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 9px; background: #1d2540; font-size: 13px; }
+.session-history time { color: #a6abc6; font-size: 11px; }
