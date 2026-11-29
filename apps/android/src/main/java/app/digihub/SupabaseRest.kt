@@ -138,7 +138,7 @@ class SupabaseRest(context: Context) {
         deletePlannerRows(session, deletedIds)
         upsert("planner_entries", taskRows)
         upsert("study_sessions", sessionRows)
-        val remoteTasks = requestArray("planner_entries?select=id,title,completed_at&owner_id=eq.${session.userId}")
+        val remoteTasks = requestArray("planner_entries?select=id,title,details,completed_at&owner_id=eq.${session.userId}")
         val remoteSessions = requestArray("study_sessions?select=id,subject,duration_seconds,ended_at&owner_id=eq.${session.userId}")
         val taskMap = linkedMapOf<String, JSONObject>()
         for (i in 0 until localTasks.length()) {
@@ -147,7 +147,10 @@ class SupabaseRest(context: Context) {
         }
         for (i in 0 until remoteTasks.length()) {
             val item = remoteTasks.getJSONObject(i)
-            taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("completed", !item.isNull("completed_at"))
+            val metadata = runCatching { JSONObject(item.optString("details", "{}")) }.getOrDefault(JSONObject())
+            if (metadata.optString("kind") != "calendar_event") {
+                taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("completed", !item.isNull("completed_at"))
+            }
         }
         val sessionMap = linkedMapOf<String, JSONObject>()
         for (i in 0 until localSessions.length()) {
