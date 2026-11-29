@@ -71,5 +71,6 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [x] Add stable UUIDs to Android planner tasks and study sessions, including migration-on-read for legacy local records.
 - [x] Add owner-authenticated PostgREST upsert/read/merge for planner tasks and study sessions.
 - [ ] Add cloud calendar-event sync and task deletion tombstones.
-- [ ] Add encrypted Android token storage, durable retry queue and conflict-resolution policy.
+- [x] Encrypt Android access/refresh tokens with an Android Keystore AES-GCM key and migrate old local tokens.
+- [ ] Add durable retry queue and conflict-resolution policy.
 - [ ] Run emulator/device authentication and cross-device sync tests; latest commit has no confirmed CI result yet.
