@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(25);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -38,6 +38,11 @@ select ok(
 );
 
 select has_column('public', 'support_tickets', 'initial_message', 'support tickets store the opening message');
+
+select ok(
+  exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_set_user_role'),
+  'audited administrator role-management function exists'
+);
 
 select * from finish();
 rollback;
