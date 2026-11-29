@@ -1,27 +1,38 @@
 # DigiHub / دیجی‌هاب — 1.0.0
 
-A student-centered learning super-app. This is a clean rebuild; the previous repository snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
+DigiHub is a student-centered learning super-app. This repository is a clean rebuild; the previous snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
 
-## Principles
-- Native Android and responsive web, sharing backend contracts and data.
+## Product principles
+
+- Native Android and responsive web clients with a shared Supabase backend.
 - Persian-first, English-capable, RTL/LTR, Jalali/Gregorian.
-- Offline-aware student workflows and explicit synchronization.
+- Offline-aware student workflows and explicit cloud synchronization.
 - No AI/LLM features or AI API dependencies in the product.
 - Secure exams, role-based access, teacher-content approval, auditability and human moderation.
-- All 36 product domains remain in scope; phased delivery does not remove features.
+- All 36 product domains remain in the roadmap; see [product requirements](docs/PRODUCT_REQUIREMENTS.md).
 
-## Layout
-- `apps/android`: Kotlin + Jetpack Compose.
-- `apps/web`: React + TypeScript + Vite.
-- `supabase`: backend migration and security notes.
-- `docs`: product, architecture, decisions, backlog and handoff.
+## Repository layout
 
-This initial snapshot is a foundation, not a claim that the full product is implemented or tested.
+- `apps/android`: Kotlin + Jetpack Compose Android application.
+- `apps/web`: React + TypeScript + Vite web application.
+- `supabase`: database migrations, policies and database tests.
+- `docs`: product requirements, architecture, decisions and delivery notes.
 
-## Web environment
+## Current implementation snapshot
 
-Copy `.env.example` to `.env.local` and set:
-- `VITE_SUPABASE_URL`: project URL.
-- `VITE_SUPABASE_ANON_KEY`: public anon/publishable key.
+The current clients include planner tasks, a Jalali/Gregorian calendar, study timer and session history, analytics, notes/revision tools, a personal question bank, practice exams and backup/restore. The web client additionally includes account/profile, notifications, library, competitions, teacher submission, admin review/users/audit, and manual support workflows.
 
-Do not put a Supabase service-role key, database password, signing secret or other privileged credential in a client app. Authentication stays unavailable until a real Supabase project is configured. Local notes, revision items, calendar events and planner tasks currently remain device-local.
+Cloud synchronization currently covers planner tasks, calendar events and study sessions. Other local-first modules must not be assumed to sync across devices. Conflict resolution is currently ID-based rather than a complete timestamp/version-based merge. Android compilation is covered by CI; physical-device, notification/alarm, and cross-device acceptance tests are still required.
+
+## Supabase configuration
+
+The repository currently has a Supabase project configured for development. The web and Android clients use only the project's public publishable key. You may override web configuration with:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
+
+Never place a Supabase service-role/secret key, database password, signing secret, or other privileged credential in a client app or repository. Apply schema changes through the versioned migrations in `supabase/migrations`.
+
+## Build and verification
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` checks the web typecheck/production build, Android debug APK build, and local Supabase migrations/pgTAP tests. A successful CI run verifies compilation and database tests; it does not replace hands-on acceptance testing on Android devices and browsers.
