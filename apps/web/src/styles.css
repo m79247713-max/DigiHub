@@ -230,3 +230,12 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .notice-item p { line-height: 1.8; font-size: 13px; white-space: pre-wrap; }
 .notice-item button { padding: 8px 11px; border: 0; border-radius: 8px; color: #fff; background: #6952c9; cursor: pointer; font-size: 11px; }
 @media (max-width: 520px) { .notifications-card { padding: 16px; } }
+
+.library-card { margin: 18px 0; padding: 24px; border: 1px solid #303755; border-radius: 20px; background: #171d34; }
+.library-list { display: grid; gap: 9px; margin-top: 12px; }
+.library-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid #303755; border-radius: 10px; background: #1d2540; }
+.library-item div { min-width: 0; }
+.library-item span { display: block; margin-top: 5px; color: #a6abc6; font-size: 11px; }
+.library-item p { font-size: 12px; line-height: 1.7; white-space: pre-wrap; }
+.library-item a { flex: 0 0 auto; padding: 8px 11px; border-radius: 8px; color: #fff; background: #6952c9; text-decoration: none; font-size: 12px; }
+@media (max-width: 520px) { .library-card { padding: 16px; } .library-item { align-items: flex-start; flex-direction: column; } }
