@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { supabase } from "./supabaseClient";
 import StudyTools from "./StudyTools";
 import AccountPanel from "./AccountPanel";
 import QuestionBank from "./QuestionBank";
@@ -85,7 +86,80 @@ export default function App() {
   const [eventDraft, setEventDraft] = useState("");
   const [selectedDate, setSelectedDate] = useState(() => localDateKey(new Date()));
   const [calendarMode, setCalendarMode] = useState<"jalali" | "gregorian">("jalali");
+  const [cloudUserId, setCloudUserId] = useState<string | null>(null);
+  const [cloudReady, setCloudReady] = useState(false);
+  const [cloudMessage, setCloudMessage] = useState("داده‌ها روی این دستگاه ذخیره می‌شوند.");
   const [visibleMonth, setVisibleMonth] = useState(() => persianMonthStart(new Date()));
+  useEffect(() => {
+    let active = true;
+    const loadCloud = async (userId: string | null) => {
+      setCloudReady(false);
+      setCloudUserId(userId);
+      if (!userId) {
+        setCloudMessage("برای همگام‌سازی بین دستگاه‌ها وارد حساب شوید.");
+        return;
+      }
+      const [plannerResult, sessionResult] = await Promise.all([
+        supabase.from("planner_entries").select("id,title,details,completed_at,starts_at").eq("owner_id", userId),
+        supabase.from("study_sessions").select("id,subject,duration_seconds,ended_at").eq("owner_id", userId).order("ended_at", { ascending: false }).limit(100),
+      ]);
+      if (!active) return;
+      if (plannerResult.error || sessionResult.error) {
+        setCloudMessage("دریافت اطلاعات ابری ناموفق بود؛ داده‌های محلی حفظ شدند.");
+        return;
+      }
+      const cloudTasks: Task[] = [];
+      const cloudEvents: CalendarEvent[] = [];
+      for (const row of plannerResult.data ?? []) {
+        let meta: { kind?: string; date?: string } = {};
+        try { meta = JSON.parse(row.details || "{}"); } catch { /* keep as task */ }
+        if (meta.kind === "calendar_event" && meta.date) cloudEvents.push({ id: row.id, title: row.title, date: meta.date });
+        else cloudTasks.push({ id: row.id, title: row.title, done: Boolean(row.completed_at) });
+      }
+      setTasks(cloudTasks);
+      setEvents(cloudEvents);
+      setSessions((sessionResult.data ?? []).map((row) => ({
+        id: row.id, subject: row.subject || "مطالعه آزاد",
+        seconds: row.duration_seconds || 0, endedAt: row.ended_at || new Date().toISOString(),
+      })));
+      setCloudReady(true);
+      setCloudMessage("همگام‌سازی ابری فعال است.");
+    };
+    supabase.auth.getSession().then(({ data }) => loadCloud(data.session?.user.id ?? null));
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void loadCloud(session?.user.id ?? null);
+    });
+    return () => { active = false; authListener.subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (!cloudUserId || !cloudReady) return;
+    const rows = [
+      ...tasks.map((task) => ({
+        id: task.id, owner_id: cloudUserId, title: task.title, details: JSON.stringify({ kind: "task" }),
+        completed_at: task.done ? new Date().toISOString() : null,
+      })),
+      ...events.map((event) => ({
+        id: event.id, owner_id: cloudUserId, title: event.title,
+        details: JSON.stringify({ kind: "calendar_event", date: event.date }),
+        starts_at: new Date(event.date + "T12:00:00").toISOString(),
+      })),
+    ];
+    if (rows.length) void supabase.from("planner_entries").upsert(rows, { onConflict: "id" })
+      .then(({ error }) => { if (error) setCloudMessage("ذخیره برنامه در فضای ابری ناموفق بود."); });
+  }, [tasks, events, cloudUserId, cloudReady]);
+
+  useEffect(() => {
+    if (!cloudUserId || !cloudReady || sessions.length === 0) return;
+    const rows = sessions.map((session) => ({
+      id: session.id, owner_id: cloudUserId, subject: session.subject,
+      started_at: new Date(new Date(session.endedAt).getTime() - session.seconds * 1000).toISOString(),
+      ended_at: session.endedAt, duration_seconds: session.seconds, session_kind: "focus",
+    }));
+    void supabase.from("study_sessions").upsert(rows, { onConflict: "id" })
+      .then(({ error }) => { if (error) setCloudMessage("ذخیره جلسات مطالعه در فضای ابری ناموفق بود."); });
+  }, [sessions, cloudUserId, cloudReady]);
+
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const todaySeconds = useMemo(() => {
     const today = new Date().toDateString();
@@ -233,7 +307,7 @@ export default function App() {
           </ul>
         )}
       </section>
-      <AccountPanel />
+      <section className="account-card" aria-live="polite"><strong>وضعیت همگام‌سازی</strong><p>{cloudMessage}</p></section>\n      <AccountPanel />
       <ProfilePanel />
       <NotificationPanel />
       <LibraryPanel />
@@ -249,7 +323,7 @@ export default function App() {
       <TeacherPanel />
       <AdminUsersPanel />
       <AdminAuditPanel />
-      <footer>این نسخه اطلاعات را روی همین دستگاه ذخیره می‌کند؛ همگام‌سازی ابری هنوز متصل نیست. زمان‌سنج در پس‌زمینه و پس از بسته‌شدن صفحه تضمین نمی‌شود.</footer>
+      <footer>اطلاعات برنامه‌ریز و جلسات مطالعه برای کاربران واردشده با Supabase همگام می‌شود؛ سایر بخش‌ها طبق وضعیت اتصال خود عمل می‌کنند. زمان‌سنج در پس‌زمینه و پس از بسته‌شدن صفحه تضمین نمی‌شود.</footer>
     </main>
   );
 }
