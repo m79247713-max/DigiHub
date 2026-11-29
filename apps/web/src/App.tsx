@@ -116,12 +116,13 @@ export default function App() {
         if (meta.kind === "calendar_event" && meta.date) cloudEvents.push({ id: row.id, title: row.title, date: meta.date });
         else cloudTasks.push({ id: row.id, title: row.title, done: Boolean(row.completed_at) });
       }
-      setTasks(cloudTasks);
-      setEvents(cloudEvents);
-      setSessions((sessionResult.data ?? []).map((row) => ({
+      setTasks((local) => Array.from(new Map([...local, ...cloudTasks].map((item) => [item.id, item])).values()));
+      setEvents((local) => Array.from(new Map([...local, ...cloudEvents].map((item) => [item.id, item])).values()));
+      const cloudSessions: StudySession[] = (sessionResult.data ?? []).map((row) => ({
         id: row.id, subject: row.subject || "مطالعه آزاد",
         seconds: row.duration_seconds || 0, endedAt: row.ended_at || new Date().toISOString(),
-      })));
+      }));
+      setSessions((local) => Array.from(new Map([...local, ...cloudSessions].map((item) => [item.id, item])).values()).slice(0, 100));
       setCloudReady(true);
       setCloudMessage("همگام‌سازی ابری فعال است.");
     };
