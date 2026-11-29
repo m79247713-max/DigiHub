@@ -39,7 +39,7 @@ export default function AccountPanel() {
     setBusy(false);
   }
 
-  return <section className="account-card">
+  return <section id="account" className="account-card">
     <div className="planner-heading"><div><h2>حساب کاربری</h2><p>ورود و ثبت‌نام امن از طریق Supabase Auth</p></div></div>
     {!supabase ? <p className="empty">اتصال حساب هنوز پیکربندی نشده است. برای فعال‌سازی، آدرس پروژه و کلید عمومی anon در متغیرهای محیطی وب قرار می‌گیرند؛ هیچ کلید مدیریتی نباید در برنامه قرار گیرد.</p> :
       session ? <div className="account-session"><strong>{session.user.email}</strong><button type="button" onClick={signOut} disabled={busy}>خروج از حساب</button></div> :
