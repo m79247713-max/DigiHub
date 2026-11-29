@@ -303,14 +303,14 @@ create function public.protect_exam_attempt_server_fields()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   new.score := null;
   new.result_payload := null;
   new.submitted_at := null;
   return new;
 end;
-$;
+$$;
 create trigger protect_exam_attempt_server_fields
 before insert on public.exam_attempts
 for each row execute function public.protect_exam_attempt_server_fields();
