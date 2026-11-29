@@ -66,7 +66,7 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [ ] Add WorkManager retry scheduling and timestamp-based conflict resolution.
 - [ ] Finish live Auth settings hardening, including leaked-password protection.
 - [ ] Reassess remaining SECURITY DEFINER advisor warnings and add behavioral authorization tests.
-- [ ] Confirm CI for the latest Android sync commits and resolve any failures before distributing a new APK.
+- [x] CI passed for Android/Web sync milestone; debug APK artifact uploaded. Device tests and release signing remain.
 
 
 ## Android cloud sync update (2026-11-29)
@@ -79,4 +79,7 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 
 - [x] Filter calendar-event rows from Android tasks and align session kind with the database constraint.
 - [x] Mask password entry in Android authentication UI.
-- [ ] Verify latest CI run and test login/sync on an Android device.
+- [x] Verify latest CI: Web build, Android debug APK build, local migrations and pgTAP all pass (run 46293464093).
+- [ ] Test login/sync on an Android device and verify cross-device behavior.
+
+- [x] Make legacy archive migration conditional for clean CI databases.
