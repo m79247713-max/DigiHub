@@ -1,38 +1,23 @@
-# Architecture — DigiHub
+# Architecture baseline
 
-## Initial direction
-- Web: React + TypeScript + Vite.
-- Android: native Kotlin + Jetpack Compose (separate application, not WebView).
-- Backend direction: PostgreSQL with Supabase as a candidate for managed database, authentication and object storage. No project credentials or secrets are committed. Hosting, legal/privacy fit, pricing and data-region constraints must be validated before production selection.
-- Shared API/data contracts should be documented and versioned; clients must not duplicate business rules.
-- Admin web panel belongs in the same product architecture with separately authorized routes and server-enforced permissions.
+## Clients
+- Android: Kotlin, Jetpack Compose and native platform integrations.
+- Web: React, TypeScript and Vite; responsive browser application.
+- Backend: PostgreSQL-centered service with authentication, object storage and server-side authorization. Supabase is a candidate; production project and policies must be confirmed before secrets or migrations are added.
 
-## High-level boundaries
-1. Presentation: web, Android and admin experiences.
-2. Application services: exam delivery, planner, library, study sessions, competitions, support and content workflows.
-3. Domain: users/roles, exam attempts, questions, study events, calendar items, files, competitions and moderation state.
-4. Infrastructure: database, authentication, file storage, notifications, audit events and sync.
+## Boundaries
+- No privileged secrets in client bundles.
+- Exam answer keys, unreleased questions, role grants and admin operations remain server-controlled.
+- Shared domain concepts and API contracts are documented independently of UI.
+- Local persistence supports offline-aware student workflows; sync must be idempotent and conflict-aware.
+- Admin and teacher portals use least-privilege server authorization.
+- No AI SDKs, LLM endpoints, generative recommendations or AI moderation.
 
-## Security principles
-- Enforce authorization on the server/database, not only by hiding UI controls.
-- Use least-privilege role policies and audit sensitive admin actions.
-- Never put service-role keys, private signing keys or admin credentials in client apps.
-- Keep unpublished exams and answer keys inaccessible to students until release rules allow them.
-- Define consent, privacy, retention, deletion, reporting and moderation flows before enabling social features for minors.
-- Do not log passwords, tokens, private messages or exam answers unnecessarily.
+## Modules
+Identity/access; student profile/preferences; planner/reminders; study sessions/analytics; question bank/exam delivery; library/files; competitions/opportunities; social/community/moderation; teacher workspace; admin/support; notifications/synchronization.
 
-## Offline and synchronization
-- Identify which features must work offline and which require server validation.
-- Use stable IDs, idempotent writes, explicit conflict policies and observable sync state.
-- Exam delivery must define whether offline attempts are allowed; do not assume offline exam security.
-- Local alarms and timers should not depend on continuous network access.
+## Security
+Use server-side authorization and row-level security, validate privileged operations, protect file access, audit administrative changes, rate-limit abuse, and define age-appropriate privacy/consent before enabling social features or collecting sensitive data.
 
-## Quality gates
-- Unit tests for domain rules and scoring.
-- Integration tests for database policies and service boundaries.
-- UI tests for core flows, RTL and accessibility.
-- Build verification for each platform in CI.
-- No feature is marked complete until its acceptance criteria and tests pass.
-
-## Current limitation
-The repository has been initialized through GitHub. A successful commit does not mean the project has been compiled or run. Build/test status must be recorded only after an actual build environment executes the commands.
+## Delivery
+Ship tested vertical slices with acceptance criteria. Keep Android and web native to their platforms while sharing backend contracts and domain rules.

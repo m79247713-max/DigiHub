@@ -1,71 +1,60 @@
-# DigiHub — Product Requirements
+# DigiHub product requirements — 1.0.0
 
-## Product identity
-- Product: DigiHub / دیجی‌هاب
-- Version baseline: 1.0.0
-- Audience: students, with teacher and administrator workflows.
-- Platforms: native Android and responsive Web, sharing backend contracts and data.
-- Brand: use the supplied official DigiHub logo; do not redesign it.
-- Build from scratch. Do not reuse the Yadavar Man codebase.
+DigiHub is a student-centered super-app, not a school administration system or a reminder-only app.
 
-## Non-negotiable product rules
-1. DigiHub is a student super-app, not a school-management system and not a MyMedio clone.
-2. No AI functionality or AI service dependency inside the product. Conventional deterministic logic is allowed.
-3. Preserve the full product vision below. Delivery phases are sequencing, not deletion.
-4. Exams must protect unpublished questions and answer keys.
-5. Central administration is part of the initial architecture, not a later bolt-on.
-6. Support uses tickets and manual replies; no AI support and no informal admin-DM workflow.
-7. Persian-first interface, RTL, Jalali and Gregorian calendar support, English localization, accessibility and readable themes.
-8. User data, role permissions, age-appropriate privacy, retention and deletion require explicit design.
+## Non-negotiable
+- Preserve all 36 domains below in the roadmap.
+- Native Android and responsive web with a shared backend.
+- No AI/LLM features or AI API dependencies in the product.
+- Persian-first, English-capable, RTL/LTR and Jalali/Gregorian.
+- Secure exams: unreleased questions and answer keys remain server-side.
+- Teacher-submitted content requires approval before publication.
+- Central admin panel is part of the initial architecture.
+- Manual support tickets and replies; no AI support or unstructured admin DMs.
+- Offline-aware local workflows, sync, conflict handling, backup and migration.
+- Student safety, privacy, accessibility, audit logs and role-based authorization are foundational.
 
-## Complete product map (36 domains)
-1. Student dashboard.
-2. Exams: school, teacher, institutional, practice, comprehensive, gifted/entrance and diagnostic; sections, timer, autosave, autosubmit, bookmarks, scoring, negative marking, randomization, attempt limits, analysis, history and retry.
-3. Question bank: grade, subject, chapter, topic, difficulty, type, author/source, images, explanations, tags, personal sets, history, exam builder and versioning.
-4. Educational library: authorized books/handouts/PDF viewer, bookmarks, highlights, annotations, search, history and access controls.
-5. Planner/calendar: Jalali/Gregorian, day/week/month, classes, exams, tasks, recurring events, priorities, reminders, reports and sync.
-6. Reminders and real Android alarms: AlarmManager, repeat, sound/vibration, snooze/dismiss, reboot recovery, permissions and web notifications.
-7. Study desk: timer, Pomodoro, breaks, logging, history, goals and focus.
+## All 36 product domains
+1. Dashboard.
+2. Exams: school, teacher, institutional, practice, comprehensive, gifted/entrance, diagnostic and timed; autosave, submission, scoring, negative marking, randomization, attempt limits, bookmarks, review and analytics.
+3. Question bank: taxonomy, difficulty, types, sources, images, explanations, tags, personal sets, history and exam builder.
+4. Educational library: authorized PDFs/books, viewer, bookmarks, highlights, annotations, search and access controls.
+5. Planner/calendar: Jalali/Gregorian day/week/month, classes, tasks, recurring events, priorities and reports.
+6. Reminders and Android alarms: repeat, snooze, reboot recovery, permissions and web notifications.
+7. Study desk, focus timer, Pomodoro, breaks, logging and goals.
 8. Notes.
 9. Error/revision notebook and deterministic spaced repetition.
-10. Analytics: scores, trends, topic-level performance, study hours and reports.
-11. Educational/career guidance; human counselors and appointments in Phase 2.
-12. Skills development; basic skill profiles/achievements in Phase 1, specialized courses in Phase 2.
-13. Scientific competitions, weekly challenges, leagues, leaderboards, badges, achievements, archive, registration and certificates.
+10. Analytics: scores, topic performance, study time and trends.
+11. Educational/career guidance and human counselors/appointments (Phase 2).
+12. Skills development: basic profiles/achievements (Phase 1), specialized courses (Phase 2).
+13. Scientific competitions, challenges, leagues, leaderboards, badges, registration, archive and certificates.
 14. Student portfolio.
 15. Marketplace (Phase 3).
-16. Opportunities/services: olympiads, festivals, scholarships, events and deadlines.
+16. Opportunities: olympiads, festivals, scholarships, events and deadlines.
 17. Educational games.
-18. Social ecosystem: Chat, Community, Security and Collaboration; basic safe social functions in Phase 1, advanced calls/whiteboards later.
+18. Social ecosystem: chat, community, collaboration, safety and human moderation; advanced calls/whiteboards later.
 19. Identity/profile.
 20. Global search.
 21. Notifications.
 22. Favorites/collections.
 23. History/archive.
-24. Localization and preferences: Persian/English, RTL/LTR, themes, font sizing, timezone and Jalali/Gregorian.
+24. Localization, themes, font sizing, timezone and calendar preferences.
 25. Accessibility.
-26. Accounts and roles: student, teacher, counselor, parent, admin and multirole.
-27. Central admin panel: users, roles, permissions, content, exams, questions, support, announcements, banners, taxonomy, services, vendors, subscriptions, analytics, audit, settings, feature flags, system status.
-28. Teacher panel: profile, subjects/grades, uploads for handouts/questions/exams, own content, approval/moderation and stats.
+26. Accounts/roles: student, teacher, counselor, parent, admin and multi-role.
+27. Central admin: users, permissions, content, exams, questions, support, announcements, taxonomy, services, subscriptions, analytics, audit, settings and system status.
+28. Teacher panel: profile, classes, uploads, approval workflow and statistics.
 29. Counselor panel (Phase 2).
 30. Parent panel (Phase 2).
-31. Support tickets: categories, priority, status, history, attachments, manual replies and reopen.
+31. Manual support ticket lifecycle, attachments, replies and history.
 32. Billing/subscriptions (mostly Phase 3).
-33. Security: authentication, encryption, recovery, sessions, rate limits, RBAC, audit, file permissions, retention and deletion.
+33. Security: authentication, encryption, recovery, sessions, rate limits, RBAC, audit, retention and deletion.
 34. Performance/scalability.
-35. Offline storage/sync/conflict resolution/idempotency/backup/migration/quotas.
-36. Release/maintenance/testing/rollback/migrations/docs/changelog/recovery.
+35. Offline storage, sync, conflict resolution, idempotency, backup, migration and quotas.
+36. Release, maintenance, testing, rollback, migrations, documentation and recovery.
 
 ## Delivery phases
+- Phase 1: core student super-app, exams, question bank, library, planner, reminders, study desk, notes, revision, analytics, scientific competitions, basic games and safe essential social features, profiles, basic guidance/skills, portfolio, search, notifications, localization/accessibility, accounts, admin, teacher panel, support, Android, web and shared backend.
+- Phase 2: human counseling, appointments, specialized skills courses, parent panel and advanced social features.
+- Phase 3: marketplace, vendors, payments, advanced subscriptions and institutional partnerships.
 
-### Phase 1 — Core Student Super-App
-Dashboard, exams, question bank, library, planner/calendar, reminders/alarms, study desk, notes, error notebook, analytics, scientific competitions and leagues, basic educational games, essential social functions and safety foundations, student profiles, basic guidance, basic skills profiles, portfolio, search, notifications, favorites, history/archive, localization/accessibility, accounts/roles, central admin panel, basic teacher panel, manual support, Android + Web + shared backend.
-
-### Phase 2 — Specialized services
-Verified human counselors, appointments, counselor panel, personalized plans, specialized skills courses, parent panel, advanced social features, specialized opportunities and certificates.
-
-### Phase 3 — Commercial ecosystem
-Marketplace, vendors/publishers, payment/settlement, advanced subscriptions, institutional partnerships, broad audio/video and advanced collaboration.
-
-## First implementation slice
-Start with a navigable Persian RTL web shell and a student dashboard prototype. It is a UI foundation, not a claim that the listed services are already operational. Implement vertical slices with persistence, permissions and tests before marking features complete.
+Phasing changes delivery order, not the product vision.
