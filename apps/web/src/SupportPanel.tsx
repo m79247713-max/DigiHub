@@ -31,7 +31,10 @@ export default function SupportPanel() {
       if (!selected && data?.[0]) setSelected(data[0].id);
     }
   }
-  useEffect(() => {\n    if (!userId) { setTickets([]); setSelected(\"\"); setReplies([]); return; }\n    loadTickets();\n  }, [userId]);
+  useEffect(() => {
+    if (!userId) { setTickets([]); setSelected(""); setReplies([]); return; }
+    loadTickets();
+  }, [userId]);
 
   useEffect(() => {
     if (!supabase || !selected) { setReplies([]); return; }
