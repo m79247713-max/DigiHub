@@ -126,7 +126,8 @@ export default function App() {
         subject: subject.trim() || "مطالعه آزاد",
         seconds: elapsed,
         endedAt: new Date().toISOString(),
-      }, ...current].slice(0, 100));\n      window.dispatchEvent(new Event("digihub:local-data-updated"));
+      }, ...current].slice(0, 100));
+      window.dispatchEvent(new Event("digihub:local-data-updated"));
     }
     setElapsed(0);
   }
