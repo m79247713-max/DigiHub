@@ -61,7 +61,9 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [x] Enable Web cloud sync for planner tasks, calendar events and study sessions for authenticated users.
 - [x] Add native Android email/password sign-in, sign-up, persisted refreshable session and sign-out.
 - [x] Add first-pass Android cloud upsert/read/merge for planner tasks and study sessions (not yet runtime-verified).
-- [ ] Sync Android calendar events, propagate task deletions, add retry queue/background sync and conflict resolution.
+- [x] Sync Android calendar events with the shared planner table.
+- [x] Queue Android task/calendar deletions as tombstones and apply them during authenticated sync.
+- [ ] Add WorkManager retry scheduling and timestamp-based conflict resolution.
 - [ ] Finish live Auth settings hardening, including leaked-password protection.
 - [ ] Reassess remaining SECURITY DEFINER advisor warnings and add behavioral authorization tests.
 - [ ] Confirm CI for the latest Android sync commits and resolve any failures before distributing a new APK.
@@ -74,3 +76,7 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [x] Encrypt Android access/refresh tokens with an Android Keystore AES-GCM key and migrate old local tokens.
 - [ ] Add durable retry queue and conflict-resolution policy.
 - [ ] Run emulator/device authentication and cross-device sync tests; latest commit has no confirmed CI result yet.
+
+- [x] Filter calendar-event rows from Android tasks and align session kind with the database constraint.
+- [x] Mask password entry in Android authentication UI.
+- [ ] Verify latest CI run and test login/sync on an Android device.
