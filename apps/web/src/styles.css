@@ -192,3 +192,19 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .exam-review-item small { color: #a6abc6; }
 .exam-history p { color: #c4c8dc; font-size: 12px; }
 @media (max-width: 520px) { .practice-exam-card { padding: 16px; } .exam-setup { align-items: stretch; flex-direction: column; } }
+
+.analytics-card { margin: 18px 0; padding: 24px; border: 1px solid #303755; border-radius: 20px; background: #171d34; }
+.analytics-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 160px; margin: 20px 0 10px; }
+.analytics-day { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 5px; height: 100%; font-size: 11px; color: #a6abc6; }
+.analytics-bar-track { display: flex; align-items: end; width: 100%; height: 112px; overflow: hidden; border-radius: 7px; background: #252d49; }
+.analytics-bar-track span { display: block; width: 100%; min-height: 2px; border-radius: 7px; background: #9b7bff; }
+.analytics-day strong { color: #e4e0ff; font-size: 10px; }
+.analytics-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.analytics-summary div { display: grid; gap: 4px; padding: 12px; border-radius: 9px; background: #1d2540; }
+.analytics-summary strong { color: #d9d5f3; }
+.analytics-summary span, .analytics-subjects div { color: #a6abc6; font-size: 12px; }
+.analytics-subjects { margin-top: 16px; }
+.analytics-subjects h3 { font-size: 14px; }
+.analytics-subjects div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #303755; }
+.analytics-subjects strong { color: #d9d5f3; }
+@media (max-width: 520px) { .analytics-card { padding: 16px; } .analytics-bars { gap: 5px; } }
