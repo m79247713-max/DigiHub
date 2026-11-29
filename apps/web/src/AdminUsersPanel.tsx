@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { supabase } from "./supabaseClient";
+
+type AppRole = "student" | "teacher" | "counselor" | "parent" | "admin";
+type Profile = { id: string; display_name: string; grade: number | null; created_at: string };
+type RoleRow = { user_id: string; role: AppRole };
+
+export default function AdminUsersPanel() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [allowed, setAllowed] = useState(false);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [roles, setRoles] = useState<RoleRow[]>([]);
+  const [choices, setChoices] = useState<Record<string, AppRole>>({});
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUserId(session?.user.id ?? null));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !userId) { setAllowed(false); setProfiles([]); setRoles([]); return; }
+    let cancelled = false;
+    async function load() {
+      const role = await supabase!.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
+      if (cancelled) return;
+      if (!role.data) { setAllowed(false); setProfiles([]); setRoles([]); return; }
+      setAllowed(true);
+      const [profileResult, roleResult] = await Promise.all([
+        supabase!.from("profiles").select("id,display_name,grade,created_at").order("created_at", { ascending: false }).limit(100),
+        supabase!.from("user_roles").select("user_id,role"),
+      ]);
+      if (cancelled) return;
+      if (profileResult.error || roleResult.error) { setMessage(profileResult.error?.message || roleResult.error?.message || "خطا در دریافت کاربران"); return; }
+      setProfiles(profileResult.data ?? []);
+      setRoles((roleResult.data ?? []) as RoleRow[]);
+    }
+    load();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  async function changeRole(targetId: string, grant: boolean) {
+    if (!supabase) return;
+    setBusy(targetId); setMessage("");
+    const role = choices[targetId] ?? "teacher";
+    const { error } = await supabase.rpc("admin_set_user_role", { _user_id: targetId, _role: role, _grant: grant });
+    if (error) setMessage(error.message);
+    else {
+      setRoles((items) => grant
+        ? items.some((item) => item.user_id === targetId && item.role === role) ? items : [...items, { user_id: targetId, role }]
+        : items.filter((item) => !(item.user_id === targetId && item.role === role)));
+      setMessage(grant ? "نقش اعطا شد و در گزارش حسابرسی ثبت شد." : "نقش لغو شد و در گزارش حسابرسی ثبت شد.");
+    }
+    setBusy("");
+  }
+
+  return <section id="admin-users" className="admin-card">
+    <div className="planner-heading"><div><h2>مدیریت کاربران و نقش‌ها</h2><p>تخصیص نقش از طریق RPC امن و ثبت‌شده در گزارش حسابرسی</p></div><span className="progress">{profiles.length} کاربر</span></div>
+    {!supabase ? <p className="empty">اتصال Supabase پیکربندی نشده است.</p> :
+      !userId ? <p className="empty">برای مدیریت کاربران وارد حساب مدیر شو.</p> :
+      !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
+      <div className="admin-user-list">{profiles.map((profile) => {
+        const userRoles = roles.filter((role) => role.user_id === profile.id).map((role) => role.role);
+        const selectedRole = choices[profile.id] ?? "teacher";
+        return <article className="admin-user" key={profile.id}>
+          <div><strong>{profile.display_name || "کاربر بدون نام"}</strong><span>پایه {profile.grade ?? "—"} · {userRoles.join("، ") || "بدون نقش"}</span><small>{profile.id}</small></div>
+          <div className="admin-user-actions">
+            <select value={selectedRole} onChange={(event) => setChoices((current) => ({ ...current, [profile.id]: event.target.value as AppRole }))} aria-label="نقش موردنظر">
+              <option value="student">دانش‌آموز</option><option value="teacher">معلم</option><option value="counselor">مشاور</option><option value="parent">والد</option><option value="admin">مدیر</option>
+            </select>
+            <button type="button" disabled={busy === profile.id} onClick={() => changeRole(profile.id, true)}>اعطای نقش</button>
+            <button type="button" className="delete" disabled={busy === profile.id || !userRoles.includes(selectedRole)} onClick={() => changeRole(profile.id, false)}>لغو نقش</button>
+          </div>
+        </article>;
+      })}</div>
+    }
+    {message && <p className="account-message" role="status">{message}</p>}
+  </section>;
+}
