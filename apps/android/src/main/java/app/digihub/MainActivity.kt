@@ -159,6 +159,7 @@ private fun DigiHubApp(context: Context) {
                     }
                 }
                 Spacer(Modifier.height(4.dp))
+                CalendarPlanner(context)
                 Text("برنامه‌ریز", style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(
                     value = draft,
