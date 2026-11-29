@@ -8,6 +8,7 @@
 - [x] Add Android and web CI workflow.
 - [ ] Add design tokens and official DigiHub logo without redesign.
 - [ ] Confirm backend project, environments and secret management.
+- [x] Add environment-configured Supabase JS client and email/password auth UI (requires a real project URL and public anon key to activate).
 
 ## First vertical slices
 - [x] Implement a first local planner task flow in Android (add, complete, delete; SharedPreferences persistence).
@@ -16,18 +17,21 @@
 - [x] Add initial shared PostgreSQL schema for profiles, roles, planner, study sessions, teacher review, questions, exams, support and audit.
 - [x] Implement first Jalali-calendar month views and local event add/delete in Web and Android (recurrence, reminders and cloud sync remain pending).
 - [x] Implement a first Web study timer with local session history and daily total (local-only; backend sync and Android parity remain pending).
+- [x] Add secure exam answer persistence and submission lifecycle to the database schema; server-side scoring and full exam UI remain pending.
+- [x] Add student notes, revision items, library catalogue, competitions, registrations, portfolio and notification schema with RLS.
+- [x] Implement local notes and revision notebook CRUD in Android and Web.
 - [ ] Implement question taxonomy and teacher content approval workflow.
-- [ ] Implement secure exam delivery and server-side scoring.
+- [ ] Implement complete exam-taking UI, trusted server-side scoring and authorization tests.
 - [x] Add initial RLS policies, role-check helper and audit table (backend deployment and behavioral authorization tests remain pending).
-- [x] Add local Supabase configuration and pgTAP core-schema smoke-test scaffold (not yet executed against a local Supabase stack).
+- [x] Add local Supabase configuration and pgTAP schema smoke tests (execution status is tracked by CI).
 
 ## Quality gates
 - [ ] Unit tests for domain rules.
 - [ ] Android build and UI smoke tests.
 - [x] Configure CI to upload the Android debug APK as a 14-day build artifact (first artifact awaits the next successful run).
-- [ ] Web typecheck and production build.
+- [x] Web typecheck and production build (multiple recent runs passed).
 - [ ] Backend authorization/RLS tests.
-- [x] Add CI job to apply local Supabase migrations and execute pgTAP schema smoke tests (first run pending).
+- [x] Add CI job to apply local Supabase migrations and execute pgTAP schema smoke tests (port conflict fixed; latest run pending).
 - [ ] Security review for exams, uploads, social and admin.
 - [ ] Release checklist, rollback and migration rehearsal.
 
