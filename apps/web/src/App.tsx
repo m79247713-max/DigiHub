@@ -130,12 +130,12 @@ export default function App() {
         <div><strong className="brand">DigiHub</strong><span className="subtitle">فضای یکپارچه یادگیری</span></div>
         <span className="version">نسخه ۱.۰.۰</span>
       </header>
-      <section className="welcome">
+      <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">\n        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#backup">پشتیبان</a>\n      </nav>\n      <section className="welcome">
         <p className="eyebrow">فضای دانش‌آموزی</p>
         <h1>هر روز، یک قدم جلوتر.</h1>
         <p>برنامه‌ریزی کن، متمرکز درس بخوان و روند پیشرفتت را ثبت کن.</p>
       </section>
-      <section className="calendar-card">
+      <section id="calendar" className="calendar-card">
         <div className="planner-heading">
           <div><h2>تقویم {calendarMode === "jalali" ? "شمسی" : "میلادی"}</h2><p>{dateLabel(fromDateKey(selectedDate), calendarMode)}</p></div>
           <div className="month-controls">
@@ -171,7 +171,7 @@ export default function App() {
           ))}
         </div>
       </section>
-      <section className="study-card">
+      <section id="study" className="study-card">
         <div className="planner-heading">
           <div><h2>میز مطالعه</h2><p>زمان مطالعه‌ات را ثبت کن؛ با پایان جلسه، زمان آن ذخیره می‌شود.</p></div>
           <span className="progress">امروز: {formatTime(todaySeconds)}</span>
@@ -188,7 +188,7 @@ export default function App() {
           <ul>{sessions.slice(0, 5).map((session) => <li key={session.id}><span>{session.subject}</span><strong>{formatTime(session.seconds)}</strong><time>{new Date(session.endedAt).toLocaleDateString("fa-IR")}</time></li>)}</ul>
         </div>}
       </section>
-      <section className="planner">
+      <section id="planner" className="planner">
         <div className="planner-heading">
           <div><h2>کارهای من</h2><p>{completed} از {tasks.length} کار انجام شده</p></div>
           <span className="progress">{tasks.length ? Math.round(completed / tasks.length * 100) : 0}%</span>
