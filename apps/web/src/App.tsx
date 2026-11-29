@@ -3,6 +3,7 @@ import StudyTools from "./StudyTools";
 import AccountPanel from "./AccountPanel";
 import QuestionBank from "./QuestionBank";
 import BackupPanel from "./BackupPanel";
+import AdminReviewPanel from "./AdminReviewPanel";
 
 type Task = { id: string; title: string; done: boolean };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
@@ -130,7 +131,7 @@ export default function App() {
         <div><strong className="brand">DigiHub</strong><span className="subtitle">فضای یکپارچه یادگیری</span></div>
         <span className="version">نسخه ۱.۰.۰</span>
       </header>
-      <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">\n        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#backup">پشتیبان</a>\n      </nav>\n      <section className="welcome">
+      <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">\n        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a>\n      </nav>\n      <section className="welcome">
         <p className="eyebrow">فضای دانش‌آموزی</p>
         <h1>هر روز، یک قدم جلوتر.</h1>
         <p>برنامه‌ریزی کن، متمرکز درس بخوان و روند پیشرفتت را ثبت کن.</p>
@@ -213,6 +214,7 @@ export default function App() {
       <StudyTools />
       <QuestionBank />
       <BackupPanel />
+      <AdminReviewPanel />
       <footer>این نسخه اطلاعات را روی همین دستگاه ذخیره می‌کند؛ همگام‌سازی ابری هنوز متصل نیست. زمان‌سنج در پس‌زمینه و پس از بسته‌شدن صفحه تضمین نمی‌شود.</footer>
     </main>
   );
