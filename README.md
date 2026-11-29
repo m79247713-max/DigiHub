@@ -17,3 +17,11 @@ A student-centered learning super-app. This is a clean rebuild; the previous rep
 - `docs`: product, architecture, decisions, backlog and handoff.
 
 This initial snapshot is a foundation, not a claim that the full product is implemented or tested.
+
+## Web environment
+
+Copy `.env.example` to `.env.local` and set:
+- `VITE_SUPABASE_URL`: project URL.
+- `VITE_SUPABASE_ANON_KEY`: public anon/publishable key.
+
+Do not put a Supabase service-role key, database password, signing secret or other privileged credential in a client app. Authentication stays unavailable until a real Supabase project is configured. Local notes, revision items, calendar events and planner tasks currently remain device-local.
