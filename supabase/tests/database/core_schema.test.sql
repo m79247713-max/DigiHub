@@ -1,6 +1,6 @@
 begin;
 
-select plan(26);
+select plan(27);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -47,6 +47,11 @@ select ok(
 select ok(
   exists (select 1 from pg_trigger where tgname = 'audit_question_review_transition' and not tgisinternal),
   'question approval transitions are audit logged'
+);
+
+select ok(
+  exists (select 1 from storage.buckets where id = 'digihub-library' and public = false),
+  'educational library bucket is private'
 );
 
 select * from finish();
