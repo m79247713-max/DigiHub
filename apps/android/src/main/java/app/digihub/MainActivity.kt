@@ -99,6 +99,7 @@ private fun DigiHubApp(context: Context) {
     var authBusy by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
+        DigiHubSyncScheduler.schedule(context)
         runCatching { authClient.restoreSession() }
             .onSuccess { authSession = it; if (it != null) authMessage = "حساب متصل است؛ ${it.email}" }
             .onFailure { authMessage = it.message ?: "بررسی نشست ناموفق بود." }
@@ -125,6 +126,7 @@ private fun DigiHubApp(context: Context) {
 
     LaunchedEffect(authSession?.userId) {
         val signedIn = authSession ?: return@LaunchedEffect
+        DigiHubSyncScheduler.requestNow(context)
         cloudSyncBusy = true
         cloudSyncMessage = "در حال همگام‌سازی برنامه‌ریز و جلسات مطالعه…"
         runCatching {
