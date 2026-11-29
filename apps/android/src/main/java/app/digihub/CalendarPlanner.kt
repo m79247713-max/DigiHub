@@ -1,6 +1,7 @@
 package app.digihub
 
 import android.content.Context
+import android.icu.text.SimpleDateFormat
 import android.icu.util.Calendar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Date
 import java.util.Locale
 import java.text.NumberFormat
 
@@ -38,8 +40,20 @@ private val persianMonthNames = listOf(
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
 )
 private val persianNumberFormat = NumberFormat.getInstance(Locale("fa", "IR"))
-
-private fun calendarKey(year: Int, month: Int, day: Int): String = "$year-${month + 1}-$day"
+private val persianCalendarLocale = Locale.forLanguageTag("fa-IR-u-ca-persian")
+private val gregorianCalendarLocale = Locale.forLanguageTag("fa-IR-u-ca-gregory")
+private fun calendarFor(modeJalali: Boolean) = Calendar.getInstance(if (modeJalali) persianCalendarLocale else gregorianCalendarLocale)
+private fun isoDate(calendar: Calendar): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(calendar.time)
+private fun normalizeEventDate(value: String): String {
+    val parts = value.split("-").mapNotNull { it.toIntOrNull() }
+    if (parts.size != 3 || parts[0] !in 1300..1500) return value
+    return runCatching {
+        calendarFor(true).apply {
+            clear()
+            set(parts[0], parts[1] - 1, parts[2], 12, 0, 0)
+        }.let { isoDate(it) }
+    }.getOrDefault(value)
+}
 
 @Composable
 fun CalendarPlanner(context: Context) {
@@ -51,19 +65,17 @@ fun CalendarPlanner(context: Context) {
                 val array = JSONArray(saved)
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(LocalCalendarEvent(item.getString("id"), item.getString("title"), item.getString("dateKey")))
+                    add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey"))))
                 }
             }
         }
     }
-    val now = remember { Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")) }
-    var monthAnchorMillis by remember { mutableStateOf(now.timeInMillis) }
-    var selectedDate by remember {
-        mutableStateOf(calendarKey(now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH)))
-    }
+    var jalaliMode by remember { mutableStateOf(true) }
+    var monthAnchorMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var selectedDate by remember { mutableStateOf(isoDate(Calendar.getInstance())) }
     var eventDraft by remember { mutableStateOf("") }
-    val month = remember(monthAnchorMillis) {
-        Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
+    val month = remember(monthAnchorMillis, jalaliMode) {
+        calendarFor(jalaliMode).apply {
             timeInMillis = monthAnchorMillis
             set(Calendar.DAY_OF_MONTH, 1)
         }
@@ -72,7 +84,13 @@ fun CalendarPlanner(context: Context) {
     val monthIndex = month.get(Calendar.MONTH)
     val dayCount = month.getActualMaximum(Calendar.DAY_OF_MONTH)
     val offset = (month.get(Calendar.DAY_OF_WEEK) - Calendar.SATURDAY + 7) % 7
+    val monthName = if (jalaliMode) persianMonthNames[monthIndex] else month.getDisplayName(Calendar.MONTH, Calendar.LONG, gregorianCalendarLocale) ?: ""
     val visibleEvents = events.filter { it.dateKey == selectedDate }
+    val selectedDateLabel = runCatching {
+        val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(selectedDate) ?: Date()
+        val locale = if (jalaliMode) persianCalendarLocale else gregorianCalendarLocale
+        SimpleDateFormat("d MMMM yyyy", locale).format(parsed)
+    }.getOrDefault(selectedDate)
 
     LaunchedEffect(events.toList()) {
         val array = JSONArray()
@@ -83,33 +101,33 @@ fun CalendarPlanner(context: Context) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Text("تقویم شمسی", style = MaterialTheme.typography.titleLarge)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("تقویم ${if (jalaliMode) "شمسی" else "میلادی"}", style = MaterialTheme.typography.titleLarge)
+            Button(onClick = { jalaliMode = !jalaliMode; monthAnchorMillis = System.currentTimeMillis() }) {
+                Text(if (jalaliMode) "نمای میلادی" else "نمای شمسی")
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Button(onClick = {
-                val previous = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
+                val previous = calendarFor(jalaliMode).apply {
                     timeInMillis = monthAnchorMillis
                     set(Calendar.DAY_OF_MONTH, 1)
                     add(Calendar.MONTH, -1)
                 }
                 monthAnchorMillis = previous.timeInMillis
-                selectedDate = calendarKey(previous.get(Calendar.YEAR), previous.get(Calendar.MONTH), 1)
             }) { Text("ماه قبل") }
             Text(
-                "${persianMonthNames[monthIndex]} ${persianNumberFormat.format(year)}",
+                "$monthName ${persianNumberFormat.format(year)}",
                 modifier = Modifier.padding(top = 14.dp),
                 style = MaterialTheme.typography.titleMedium
             )
             Button(onClick = {
-                val next = Calendar.getInstance(Locale.forLanguageTag("fa-IR-u-ca-persian")).apply {
+                val next = calendarFor(jalaliMode).apply {
                     timeInMillis = monthAnchorMillis
                     set(Calendar.DAY_OF_MONTH, 1)
                     add(Calendar.MONTH, 1)
                 }
                 monthAnchorMillis = next.timeInMillis
-                selectedDate = calendarKey(next.get(Calendar.YEAR), next.get(Calendar.MONTH), 1)
             }) { Text("ماه بعد") }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
@@ -123,7 +141,11 @@ fun CalendarPlanner(context: Context) {
             items(offset) { Spacer(Modifier.height(38.dp)) }
             items(dayCount) { index ->
                 val day = index + 1
-                val key = calendarKey(year, monthIndex, day)
+                val dayCalendar = calendarFor(jalaliMode).apply {
+                    timeInMillis = monthAnchorMillis
+                    set(Calendar.DAY_OF_MONTH, day)
+                }
+                val key = isoDate(dayCalendar)
                 Button(
                     onClick = { selectedDate = key },
                     modifier = Modifier.padding(2.dp).height(36.dp),
@@ -133,7 +155,7 @@ fun CalendarPlanner(context: Context) {
                 }
             }
         }
-        Text("رویدادهای ${selectedDate.substringAfterLast('-')} ${persianMonthNames[monthIndex]}")
+        Text("رویدادهای $selectedDateLabel")
         OutlinedTextField(
             value = eventDraft,
             onValueChange = { eventDraft = it },
