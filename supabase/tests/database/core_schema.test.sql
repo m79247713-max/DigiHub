@@ -1,6 +1,6 @@
 begin;
 
-select plan(28);
+select plan(34);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -61,3 +61,29 @@ select ok(
 
 select * from finish();
 rollback;
+
+-- Privileged implementations must remain outside the exposed API schema.
+select ok(
+  not (select prosecdef from pg_proc where oid = 'public.has_role(uuid, public.app_role)'::regprocedure),
+  'public role-check RPC is SECURITY INVOKER'
+);
+select ok(
+  not (select prosecdef from pg_proc where oid = 'public.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure),
+  'public admin RPC is SECURITY INVOKER'
+);
+select ok(
+  not (select prosecdef from pg_proc where oid = 'public.submit_exam_attempt(uuid)'::regprocedure),
+  'public exam-submit RPC is SECURITY INVOKER'
+);
+select ok(
+  (select prosecdef from pg_proc where oid = 'private.has_role(uuid, public.app_role)'::regprocedure),
+  'privileged role helper is isolated in the private schema'
+);
+select ok(
+  not has_function_privilege('anon', 'private.has_role(uuid, public.app_role)', 'EXECUTE'),
+  'anonymous callers cannot execute the private role helper'
+);
+select ok(
+  has_function_privilege('authenticated', 'private.has_role(uuid, public.app_role)', 'EXECUTE'),
+  'authenticated requests can use the private helper through validated wrappers and RLS'
+);
