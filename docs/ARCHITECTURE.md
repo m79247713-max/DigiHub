@@ -1,23 +1,45 @@
-# Architecture baseline
+# DigiHub architecture — implementation baseline
 
-## Clients
-- Android: Kotlin, Jetpack Compose and native platform integrations.
-- Web: React, TypeScript and Vite; responsive browser application.
-- Backend: PostgreSQL-centered service with authentication, object storage and server-side authorization. Supabase is a candidate; production project and policies must be confirmed before secrets or migrations are added.
+## Clients and backend
 
-## Boundaries
-- No privileged secrets in client bundles.
-- Exam answer keys, unreleased questions, role grants and admin operations remain server-controlled.
-- Shared domain concepts and API contracts are documented independently of UI.
-- Local persistence supports offline-aware student workflows; sync must be idempotent and conflict-aware.
-- Admin and teacher portals use least-privilege server authorization.
-- No AI SDKs, LLM endpoints, generative recommendations or AI moderation.
+- Android: Kotlin, Jetpack Compose, native Android APIs and WorkManager.
+- Web: React, TypeScript and Vite.
+- Backend: configured Supabase project using PostgreSQL, Auth, Storage, Row Level Security and versioned SQL migrations.
+- Product scope: see `PRODUCT_REQUIREMENTS.md`; all 36 domains remain in the roadmap.
 
-## Modules
-Identity/access; student profile/preferences; planner/reminders; study sessions/analytics; question bank/exam delivery; library/files; competitions/opportunities; social/community/moderation; teacher workspace; admin/support; notifications/synchronization.
+## Implemented integration boundaries
 
-## Security
-Use server-side authorization and row-level security, validate privileged operations, protect file access, audit administrative changes, rate-limit abuse, and define age-appropriate privacy/consent before enabling social features or collecting sensitive data.
+- Client applications use only the public publishable key. Privileged database operations remain behind narrowly scoped database functions and authorization checks.
+- Exam answer keys and unreleased content must remain server-side and inaccessible to student roles.
+- Teacher-submitted resources and questions require review before publication.
+- Administrative role changes are performed through an audited server-side operation; the final administrator cannot be revoked.
+- Private library objects are accessed through authorized, short-lived links.
+- Support is ticket-based and manually answered; no AI support or direct untracked admin messaging.
+- No AI SDKs, LLM endpoints, generative recommendations or AI moderation are included in the product.
 
-## Delivery
-Ship tested vertical slices with acceptance criteria. Keep Android and web native to their platforms while sharing backend contracts and domain rules.
+## Current synchronization boundary
+
+The current Android and web clients synchronize planner tasks, calendar events and study sessions. Android uses encrypted local token storage and WorkManager retries; web stores local-first data in browser storage. Other modules must be treated as local-only or module-specific until their own sync contract is implemented and tested.
+
+The current merge behavior is ID-based. It is not a full conflict-resolution protocol: there is no universal revision counter, timestamp arbitration, or user-visible conflict workflow yet. Web planner deletions are queued locally and retried on the next authenticated sync so offline deletions do not reappear from the server.
+
+## Security and privacy
+
+- Enforce Row Level Security on user-owned data and least-privilege role policies.
+- Keep privileged functions in the non-exposed `private` schema and expose only constrained wrappers where required.
+- Validate caller identity inside privileged functions; never trust client-supplied user IDs alone.
+- Keep answer keys, role grants and admin operations server-controlled.
+- Audit administrative changes and protect private file access.
+- Define age-appropriate privacy, consent, reporting and human moderation before enabling social features or collecting sensitive data.
+- Never commit service-role keys, database passwords, signing keys or other privileged credentials.
+
+## Verification and release
+
+GitHub Actions currently runs:
+1. Web TypeScript typecheck and production build.
+2. Android debug APK compilation and artifact upload.
+3. Local Supabase migrations and pgTAP schema tests.
+
+These gates do not prove physical-device behavior. Release acceptance still requires Android device tests (including offline/online transitions, session refresh, background sync, calendar correctness and alarm/notification behavior), browser tests, cross-device sync tests, authorization tests using real authenticated sessions, and a signed release build. Keep the debug APK clearly distinguished from a production release.
+
+Ship tested vertical slices with explicit acceptance criteria. Keep Android and web native to their platforms while sharing backend contracts and domain rules.
