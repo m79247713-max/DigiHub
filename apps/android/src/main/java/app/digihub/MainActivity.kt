@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
@@ -178,7 +179,7 @@ private fun DigiHubApp(context: Context) {
                 if (authSession == null) {
                     OutlinedTextField(value = authName, onValueChange = { authName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام نمایشی (برای ثبت‌نام)") }, singleLine = true)
                     OutlinedTextField(value = authEmail, onValueChange = { authEmail = it }, modifier = Modifier.fillMaxWidth(), label = { Text("ایمیل") }, singleLine = true)
-                    OutlinedTextField(value = authPassword, onValueChange = { authPassword = it }, modifier = Modifier.fillMaxWidth(), label = { Text("گذرواژه") }, singleLine = true)
+                    OutlinedTextField(value = authPassword, onValueChange = { authPassword = it }, modifier = Modifier.fillMaxWidth(), label = { Text("گذرواژه") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(enabled = !authBusy && authEmail.contains("@") && authPassword.length >= 8, onClick = {
                             authBusy = true
