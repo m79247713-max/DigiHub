@@ -1,37 +1,50 @@
 # Session handoff
 
-## Current state
-- Clean rebuild committed to `main`; prior snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
-- Android now has a basic local planner: add, complete and delete tasks, persisted with SharedPreferences.
-- Web now has a responsive local planner: add, complete and delete tasks, persisted in browser localStorage.
-- Web now has a local study desk timer, session history and daily study total; CI passed.
-- Web now has local notes and a revision notebook with search, create and delete; Web typecheck/production build passed.
-- Web now has Jalali and Gregorian calendar views with local event add/delete.
-- Web now has local notes, revision notebook, personal multiple-choice question bank, JSON backup/restore, and sticky module navigation.
-- Android now includes a local study timer, pause/resume, saved session history and daily total; the Android CI build passed.
-- Android and Web now both have local Jalali/Gregorian month calendars with event add/delete.
-- Android now has local notes, revision notebook, personal multiple-choice question bank and document-picker backup/restore; latest Android CI after these changes is pending.
-- Android and Web now both have local notes and a revision notebook with create, delete and review scheduling; Android build validation is pending.
-- GitHub Actions run 46279883238 completed successfully: web production build and Android debug build both passed.
-- Added Supabase/PostgreSQL migrations for profiles/automatic student role provisioning, audited admin role management, planner, study sessions, teacher submissions, separated answer keys, exam attempts/answers/submission, manual support conversations, audit logs, student notes, revision items, library catalogue, competitions/registrations, portfolio and notifications.
-- RLS is enabled on all created tables; teacher publishing is approval-gated, exam answers are restricted to active attempts, and attempt status/score fields are server-owned.
-- Corrected the PL/pgSQL trigger function dollar-quoting and added `supabase/config.toml` plus a pgTAP schema smoke-test scaffold.
-- CI starts a local Supabase stack, applies migrations and runs pgTAP schema tests. Verified successful full database run exists through auth profile provisioning; support/admin/audit migrations are awaiting the current run.
-- The migrations have NOT been applied to a live Supabase project; no backend is deployed. Web Supabase Auth UI/client is present but inactive until environment variables are configured.
-- CI built Android successfully for earlier calendar and study-desk commits. New Android notes/revision changes are awaiting CI validation. CI uploads debug APK artifacts for successful builds. No runtime/UI tests have been run.
+## Repository and verified build
+- Repository: `m79247713-max/DigiHub`.
+- Project version: DigiHub 1.0.0; rebuilt from scratch. Previous snapshot is preserved in `archive/pre-rebuild-2026-11-29`.
+- Latest fully successful GitHub Actions run: [46284082488](https://github.com/m79247713-max/DigiHub/actions/runs/46284082488).
+- Verified commit: `04e392bd2a36999a4748f21d86b1d8ceb16ce64a`.
+- CI results: Web typecheck/production build SUCCESS; Android debug build SUCCESS; local Supabase migrations SUCCESS; pgTAP tests PASS (28 assertions).
+- CI artifact: `DigiHub-debug-apk`, 9,155,944 bytes, retained for 14 days. Download from the Actions run page above.
+- These are compile/build/schema tests, not device runtime or UI automation tests.
 
-## Product constraints
-- DigiHub 1.0.0; all 36 domains retained.
-- Native Android + responsive web + shared backend.
-- No AI/LLM features in the product.
-- Central admin architecture, protected exams, teacher approval, manual support, offline-aware workflows, Persian/English and Jalali/Gregorian.
+## Implemented Android and Web
+- Local planner tasks (create/complete/delete).
+- Jalali/Gregorian calendar with month navigation and local events.
+- Study timer, pause/resume, session history and daily totals.
+- Weekly study analytics.
+- Notes and revision notebook with review scheduling.
+- Personal multiple-choice question bank.
+- Timed personal practice exams with saved answers, timer and local result history.
+- Local JSON backup/restore, including practice exam state.
+- Web-only: Supabase email/password auth UI (inactive until configured), profile/preferences, notifications inbox, approved library viewer, student competition registration, teacher submissions and PDF/image upload, admin review queue, audited role management, audit log viewer and manual support ticket threads.
 
-## Next exact tasks
-1. Confirm CI run and fix any build failures.
-2. Verify the Android study desk CI run, then add Gradle wrapper for reproducible local Android builds.
-3. Replace prototype local persistence with structured repositories and tests.
-4. Design shared planner API/schema and connect Android/Web to backend.
-5. Verify Android calendar and database CI; then implement recurrence and reminders on both platforms.
-6. Add the official logo asset when available; do not redesign it.
+## Backend foundation
+- Nine migrations under `supabase/migrations`.
+- Tables/RLS for profiles, role assignments, planner, study sessions, teacher submissions, questions and separate answer keys, exams, attempts and answers, support tickets/replies, student notes, revision items, library resources, competitions/registrations, portfolio, notifications and audit.
+- Private `digihub-library` storage bucket with teacher upload and approved-resource read policies.
+- New accounts receive a profile and student role.
+- Admin role changes use an audited RPC; final administrator cannot be revoked.
+- Content approval transitions create audit events.
+- Exam attempt status and submission timestamps are server-owned; answers are writable only during active attempts.
+- `supabase/bootstrap_admin.sql` explains how the project owner creates the first admin after signup.
 
-Record actual commit SHAs, changed files, tests and results after each meaningful implementation. Never claim an unrun test passed.
+## Critical limitations
+- No live Supabase project is connected or deployed. Web Auth, admin, teacher, library, support, notifications and competition panels remain inactive until Supabase is connected/configured.
+- Android currently uses local persistence; native auth and cloud sync are not yet implemented.
+- Exam schema supports secure answer storage/submission, but official exam UI, server-side scoring and full authorization tests are not complete.
+- Personal question bank and practice exams are local-only; they are not the secure official exam system.
+- Teacher uploads currently support PDF/PNG/JPEG up to 50 MB; content requires admin approval.
+- No runtime/UI automation tests have been run.
+- Official logo asset is not present in the repository yet; do not redesign or invent a replacement.
+- Social/community, educational games, skills courses, advanced counselor/parent functions, full English localization, reminders/recurrence, and marketplace/Phase 3 features remain on the full 36-domain roadmap.
+
+## Next required external input
+- Connect the Supabase app/plugin to the user's project so the real database, Auth and Storage can be deployed and tested. Do not request or store service-role keys, database passwords or other privileged secrets in client code.
+- The official DigiHub logo source file is needed to integrate the existing logo exactly.
+
+## Engineering rules
+- Do not claim deployment, cloud sync, runtime behavior or security testing until actually completed and verified.
+- Keep the full 36-domain roadmap; define deadline deliverables separately rather than deleting scope.
+- Continue in vertical slices, run CI after each stable batch, and update this handoff with real SHAs and results.
