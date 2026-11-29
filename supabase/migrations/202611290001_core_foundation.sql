@@ -226,6 +226,7 @@ create policy "questions_student_published_read" on public.questions
 create policy "questions_teacher_insert" on public.questions
   for insert to authenticated with check (
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
+    and publication_state in ('draft', 'pending')
   );
 create policy "questions_author_update" on public.questions
   for update to authenticated using (
@@ -257,6 +258,7 @@ create policy "exams_visible_when_published" on public.exams
 create policy "exams_teacher_insert" on public.exams
   for insert to authenticated with check (
     author_id = auth.uid() and public.has_role(auth.uid(), 'teacher')
+    and state = 'draft'
   );
 create policy "exams_author_update" on public.exams
   for update to authenticated using (
@@ -279,6 +281,9 @@ create policy "exam_questions_staff_manage" on public.exam_questions
   ) with check (
     exists (select 1 from public.exams e where e.id = exam_id and
       (e.author_id = auth.uid() or public.has_role(auth.uid(), 'admin')))
+    and exists (select 1 from public.questions q where q.id = question_id
+      and (q.publication_state = 'approved' or
+        (q.author_id = auth.uid() and public.has_role(auth.uid(), 'teacher'))))
   );
 create policy "attempts_student_read_own" on public.exam_attempts
   for select to authenticated using (
