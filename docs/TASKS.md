@@ -14,7 +14,7 @@
 - [x] Implement a first local planner task flow in Web (add, complete, delete; browser localStorage persistence).
 - [ ] Replace prototype local persistence with tested data layers and shared backend synchronization.
 - [x] Add initial shared PostgreSQL schema for profiles, roles, planner, study sessions, teacher review, questions, exams, support and audit.
-- [x] Implement a first Web Jalali-calendar month view with local event add/delete (Android parity, recurrence, reminders and cloud sync remain pending).
+- [x] Implement first Jalali-calendar month views and local event add/delete in Web and Android (recurrence, reminders and cloud sync remain pending).
 - [x] Implement a first Web study timer with local session history and daily total (local-only; backend sync and Android parity remain pending).
 - [ ] Implement question taxonomy and teacher content approval workflow.
 - [ ] Implement secure exam delivery and server-side scoring.
@@ -27,6 +27,7 @@
 - [x] Configure CI to upload the Android debug APK as a 14-day build artifact (first artifact awaits the next successful run).
 - [ ] Web typecheck and production build.
 - [ ] Backend authorization/RLS tests.
+- [x] Add CI job to apply local Supabase migrations and execute pgTAP schema smoke tests (first run pending).
 - [ ] Security review for exams, uploads, social and admin.
 - [ ] Release checklist, rollback and migration rehearsal.
 
