@@ -20,8 +20,7 @@ export default function AdminReviewPanel() {
 
   useEffect(() => {
     if (!supabase || !userId) { setIsAdmin(false); setItems([]); return; }
-    let cancelled = false;
-    async function load() {
+    setIsAdmin(false);\n    setItems([]);\n    let cancelled = false;\n    async function load() {
       const role = await supabase!.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
       if (cancelled) return;
       if (role.error || !role.data) { setIsAdmin(false); setItems([]); return; }
