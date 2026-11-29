@@ -18,6 +18,18 @@ class SecureTokenStore(context: Context) {
     private val prefs = context.getSharedPreferences("digihub_auth_secure", Context.MODE_PRIVATE)
     private val alias = "digihub.supabase.session.v1"
 
+    init {
+        // One-time migration from the earlier plaintext preference file.
+        val legacy = context.getSharedPreferences("digihub_auth", Context.MODE_PRIVATE)
+        val oldAccess = legacy.getString("access_token", null)
+        val oldRefresh = legacy.getString("refresh_token", null)
+        if (prefs.getString("access_token", null) == null && !oldAccess.isNullOrBlank()) {
+            put("access_token", oldAccess)
+            if (!oldRefresh.isNullOrBlank()) put("refresh_token", oldRefresh)
+            legacy.edit().clear().apply()
+        }
+    }
+
     private fun secretKey(): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
