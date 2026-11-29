@@ -84,7 +84,7 @@ fun CalendarPlanner(context: Context) {
     val monthIndex = month.get(Calendar.MONTH)
     val dayCount = month.getActualMaximum(Calendar.DAY_OF_MONTH)
     val offset = (month.get(Calendar.DAY_OF_WEEK) - Calendar.SATURDAY + 7) % 7
-    val monthName = if (jalaliMode) persianMonthNames[monthIndex] else month.getDisplayName(Calendar.MONTH, Calendar.LONG, gregorianCalendarLocale) ?: ""
+    val monthName = if (jalaliMode) persianMonthNames[monthIndex] else SimpleDateFormat("MMMM", gregorianCalendarLocale).format(month.time) ?: ""
     val visibleEvents = events.filter { it.dateKey == selectedDate }
     val selectedDateLabel = runCatching {
         val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(selectedDate) ?: Date()
