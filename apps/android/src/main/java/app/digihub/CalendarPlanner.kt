@@ -59,6 +59,15 @@ private fun normalizeEventDate(value: String): String {
 @Composable
 fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: SupabaseRest) {
     val preferences = remember { context.getSharedPreferences("digihub_calendar", Context.MODE_PRIVATE) }
+    val deletedEventIds = remember {
+        mutableStateListOf<String>().apply {
+            val saved = preferences.getString("deleted_event_ids", "[]") ?: "[]"
+            runCatching {
+                val array = JSONArray(saved)
+                for (index in 0 until array.length()) add(array.getString(index))
+            }
+        }
+    }
     val events = remember {
         mutableStateListOf<LocalCalendarEvent>().apply {
             val saved = preferences.getString("events", "[]") ?: "[]"
@@ -92,7 +101,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
             return@LaunchedEffect
         }
         cloudMessage = "در حال دریافت رویدادهای ابری…"
-        runCatching { authClient.syncCalendarEvents(signedIn, eventPayload()) }
+        runCatching { authClient.syncCalendarEvents(signedIn, eventPayload(), deletedEventIds.toList()) }
             .onSuccess { merged ->
                 events.clear()
                 for (i in 0 until merged.length()) {
@@ -100,6 +109,8 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
                     events.add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey"))))
                 }
                 cloudReady = true
+                deletedEventIds.clear()
+                preferences.edit().remove("deleted_event_ids").apply()
                 cloudMessage = "رویدادهای تقویم با حساب کاربری همگام شدند."
             }
             .onFailure {
@@ -205,7 +216,11 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
                     val signedIn = session
                     if (signedIn != null && cloudReady) {
                         syncScope.launch {
-                            runCatching { authClient.syncCalendarEvents(signedIn, eventPayload()) }
+                            runCatching { authClient.syncCalendarEvents(signedIn, eventPayload(), deletedEventIds.toList()) }
+                                .onSuccess {
+                                    deletedEventIds.clear()
+                                    preferences.edit().remove("deleted_event_ids").apply()
+                                }
                                 .onFailure { cloudMessage = "ذخیره رویداد در فضای ابری ناموفق بود؛ رویداد محلی باقی ماند." }
                         }
                     }
@@ -218,11 +233,17 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
                 Text(event.title, modifier = Modifier.weight(1f).padding(top = 10.dp))
                 Button(onClick = {
                     events.remove(event)
+                    if (!deletedEventIds.contains(event.id)) deletedEventIds.add(event.id)
+                    preferences.edit().putString("deleted_event_ids", JSONArray(deletedEventIds).toString()).apply()
                     val signedIn = session
                     if (signedIn != null && cloudReady) {
                         syncScope.launch {
-                            runCatching { authClient.deletePlannerRows(signedIn, listOf(event.id)) }
-                                .onFailure { cloudMessage = "حذف ابری انجام نشد؛ این رویداد فقط از دستگاه حذف شد." }
+                            runCatching { authClient.deletePlannerRows(signedIn, deletedEventIds.toList()) }
+                                .onSuccess {
+                                    deletedEventIds.clear()
+                                    preferences.edit().remove("deleted_event_ids").apply()
+                                }
+                                .onFailure { cloudMessage = "حذف در صف همگام‌سازی قرار گرفت؛ با اتصال بعدی اعمال می‌شود." }
                         }
                     }
                 }) { Text("حذف") }
