@@ -10,6 +10,7 @@ const BACKUP_KEYS = [
   "digihub.practice-exam.active.v1",
   "digihub.practice-exam.history.v1",
 ] as const;
+const ACTIVE_EXAM_KEY = "digihub.practice-exam.active.v1";
 
 export default function BackupPanel() {
   const [message, setMessage] = useState("");
@@ -18,8 +19,8 @@ export default function BackupPanel() {
   function exportBackup() {
     const payload: Record<string, unknown> = {};
     for (const key of BACKUP_KEYS) {
-      try { payload[key] = JSON.parse(localStorage.getItem(key) || "[]"); }
-      catch { payload[key] = []; }
+      try { payload[key] = JSON.parse(localStorage.getItem(key) || (key === ACTIVE_EXAM_KEY ? "{}" : "[]")); }
+      catch { payload[key] = key === ACTIVE_EXAM_KEY ? {} : []; }
     }
     const backup = { product: "DigiHub", schemaVersion: 1, exportedAt: new Date().toISOString(), data: payload };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -43,12 +44,21 @@ export default function BackupPanel() {
       for (const key of BACKUP_KEYS) {
         const incoming = parsed.data[key];
         if (incoming === undefined) continue;
-        if (key === "digihub.practice-exam.active.v1") {\n          if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("ساختار آزمون فعال معتبر نیست.");\n          continue;\n        }\n        if (!Array.isArray(incoming) || incoming.some((item) => !item || typeof item !== "object" || typeof (item as { id?: unknown }).id !== "string")) {
+        if (key === ACTIVE_EXAM_KEY) {
+          if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("ساختار آزمون فعال معتبر نیست.");
+          continue;
+        }
+        if (!Array.isArray(incoming) || incoming.some((item) => !item || typeof item !== "object" || typeof (item as { id?: unknown }).id !== "string")) {
           throw new Error("ساختار یکی از بخش‌های فایل معتبر نیست.");
         }
       }
       for (const key of BACKUP_KEYS) {
         const incoming = parsed.data[key];
+        if (incoming === undefined) continue;
+        if (key === ACTIVE_EXAM_KEY) {
+          localStorage.setItem(key, JSON.stringify(incoming));
+          continue;
+        }
         if (!Array.isArray(incoming)) continue;
         const current = JSON.parse(localStorage.getItem(key) || "[]") as Array<{ id: string }>;
         const merged = new Map(current.map((item) => [item.id, item]));
