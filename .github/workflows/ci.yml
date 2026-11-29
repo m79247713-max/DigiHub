@@ -61,9 +61,10 @@ jobs:
         with:
           version: 3.4.0
       - name: Start local Supabase stack
+        id: start-supabase
         run: supabase start -x studio,mailpit,storage-api,imgproxy,edge-runtime,logflare,vector
       - name: Apply migrations and run pgTAP tests
         run: supabase test db
       - name: Stop local Supabase stack
-        if: always()
+        if: always() && steps.start-supabase.outcome == 'success'
         run: supabase stop --no-backup
