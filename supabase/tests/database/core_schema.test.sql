@@ -1,6 +1,6 @@
 begin;
 
-select plan(23);
+select plan(24);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -36,6 +36,8 @@ select ok(
   exists (select 1 from pg_trigger where tgname = 'on_auth_user_created_create_digihub_profile' and not tgisinternal),
   'new auth users receive a profile and student role'
 );
+
+select has_column('public', 'support_tickets', 'initial_message', 'support tickets store the opening message');
 
 select * from finish();
 rollback;
