@@ -15,7 +15,7 @@ function persianMonthStart(date: Date) {
 }
 function shiftPersianMonth(start: Date, direction: -1 | 1) {
   const probe = new Date(start);
-  probe.setDate(probe.getDate() + direction * 20);
+  probe.setDate(probe.getDate() + (direction === 1 ? 35 : -1));
   return persianMonthStart(probe);
 }
 function localDateKey(date: Date) {
