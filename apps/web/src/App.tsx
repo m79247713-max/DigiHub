@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import StudyTools from "./StudyTools";
 import AccountPanel from "./AccountPanel";
 import QuestionBank from "./QuestionBank";
+import BackupPanel from "./BackupPanel";
 
 type Task = { id: string; title: string; done: boolean };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
@@ -200,6 +201,7 @@ export default function App() {
       <AccountPanel />
       <StudyTools />
       <QuestionBank />
+      <BackupPanel />
       <footer>این نسخه اطلاعات را روی همین دستگاه ذخیره می‌کند؛ همگام‌سازی ابری هنوز متصل نیست. زمان‌سنج در پس‌زمینه و پس از بسته‌شدن صفحه تضمین نمی‌شود.</footer>
     </main>
   );
