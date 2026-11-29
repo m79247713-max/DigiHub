@@ -72,3 +72,13 @@
 - Android access/refresh tokens now use an AES-GCM key held by Android Keystore, with one-time migration from the previous plaintext preference file. This has not yet been device-tested.
 
 - Latest security-storage commits: `324cae7a023235eec72ddda2f49c5786a8dc407a` (Keystore store), `1c4934f3e69da9897aa0a790b87317bc1a691c15` (Supabase integration), `732ccb94154a3437feed06ba932d5812fc33032b` (sign-out fix), `565912c848401955c425ca44be22bc6102391347` (legacy token migration).
+
+## Android cloud sync follow-up (2026-11-29)
+- Android calendar events now sync through owner-scoped planner_entries using details.kind=calendar_event and ISO Gregorian date metadata compatible with Web.
+- Android planner and calendar deletions are queued locally as tombstones and applied on the next successful authenticated sync; direct online deletion is also attempted.
+- Android sync filters calendar-event records out of the task list.
+- Android study sessions now use the database-supported focus session kind.
+- Android sign-in password field masks its text.
+- Latest code commits: 2e3c5781b0064555dec6e43ed56e3f55617edc8a (calendar API), 750f43354b650976960624fd066657c46b51fe71 (calendar UI), db6c54482e0bef716a65a6d8d87da6bd2c7ac873 (wire UI), 9043d3d359253f11d7dc32944be4ce3106c94e2e (deletion processing), 399ab778fdac31644271441283d55758ed42e72a (calendar tombstones), 8d7961bd56dccee8a07d4520c70309e9bdc77667 (filter event rows), dc7f3488fb061368b7a2e39642149e275eb3e2cc (valid session kind), c3c72e801625b99a69f525b34c47b965244e6e26 (password masking).
+- CI has repeatedly been cancelled by rapid successive pushes. A fresh run for the final commit must finish before treating the APK as verified.
+- Remaining limitations: retry currently occurs at authenticated app startup/session change rather than a persistent WorkManager schedule; sync is merge-by-ID, not a timestamp-based conflict resolver; runtime cross-device tests remain outstanding.
