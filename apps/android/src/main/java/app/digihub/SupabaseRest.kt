@@ -95,7 +95,7 @@ class SupabaseRest(context: Context) {
                 val code = connection.responseCode
                 val body = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
                 if (code !in 200..299) throw IllegalStateException("خطای دریافت اطلاعات ($code): $body")
-                JSONArray(body)
+                return JSONArray(body)
             } finally { connection.disconnect() }
         }
         fun upsert(path: String, rows: JSONArray) {
@@ -181,7 +181,7 @@ class SupabaseRest(context: Context) {
                 val code = connection.responseCode
                 val body = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() }.orEmpty()
                 if (code !in 200..299) throw IllegalStateException("خطای دریافت تقویم ($code): $body")
-                JSONArray(body)
+                return JSONArray(body)
             } finally { connection.disconnect() }
         }
         deletePlannerRows(session, deletedIds)
