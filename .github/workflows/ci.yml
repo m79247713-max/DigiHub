@@ -45,3 +45,19 @@ jobs:
           path: apps/android/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  database:
+    name: Supabase migrations and schema tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase stack
+        run: supabase start -x studio,mailpit,storage-api,imgproxy,edge-runtime,logflare,vector
+      - name: Apply migrations and run pgTAP tests
+        run: supabase test db
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
