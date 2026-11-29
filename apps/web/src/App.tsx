@@ -121,12 +121,15 @@ export default function App() {
   function finishSession() {
     setRunning(false);
     if (elapsed > 0) {
-      setSessions((current) => [{
+      const nextSession = {
         id: crypto.randomUUID(),
         subject: subject.trim() || "مطالعه آزاد",
         seconds: elapsed,
         endedAt: new Date().toISOString(),
-      }, ...current].slice(0, 100));
+      };
+      const updatedSessions = [nextSession, ...sessions].slice(0, 100);
+      setSessions(updatedSessions);
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(updatedSessions));
       window.dispatchEvent(new Event("digihub:local-data-updated"));
     }
     setElapsed(0);
