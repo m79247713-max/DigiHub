@@ -69,4 +69,6 @@
 - Sync merges remote rows into local rows and persists the merged result, preserving local records if the network call fails.
 - Scope is intentionally limited: calendar events are not yet synced; local task deletion is not yet propagated as a cloud tombstone; there is no periodic/background retry or conflict-resolution UI.
 - No real Android login/sync session or emulator test was run. Latest GitHub commit status endpoint returned an empty statuses array, so CI is unverified.
-- Android refresh/access tokens are still stored in ordinary SharedPreferences and must be moved to encrypted storage before production.
+- Android access/refresh tokens now use an AES-GCM key held by Android Keystore, with one-time migration from the previous plaintext preference file. This has not yet been device-tested.
+
+- Latest security-storage commits: `324cae7a023235eec72ddda2f49c5786a8dc407a` (Keystore store), `1c4934f3e69da9897aa0a790b87317bc1a691c15` (Supabase integration), `732ccb94154a3437feed06ba932d5812fc33032b` (sign-out fix), `565912c848401955c425ca44be22bc6102391347` (legacy token migration).
