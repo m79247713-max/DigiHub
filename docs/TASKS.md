@@ -15,7 +15,7 @@
 - [ ] Replace prototype local persistence with tested data layers and shared backend synchronization.
 - [x] Add initial shared PostgreSQL schema for profiles, roles, planner, study sessions, teacher review, questions, exams, support and audit.
 - [ ] Implement Jalali/Gregorian calendar, date/time, recurrence and reminder model.
-- [ ] Implement study-session logging and dashboard aggregation.
+- [x] Implement a first Web study timer with local session history and daily total (local-only; backend sync and Android parity remain pending).
 - [ ] Implement question taxonomy and teacher content approval workflow.
 - [ ] Implement secure exam delivery and server-side scoring.
 - [x] Add initial RLS policies, role-check helper and audit table (backend integration and policy tests remain pending).
