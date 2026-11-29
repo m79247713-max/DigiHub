@@ -32,6 +32,7 @@ import org.json.JSONObject
 import java.util.Date
 import java.util.Locale
 import java.text.NumberFormat
+import kotlinx.coroutines.launch
 
 private data class LocalCalendarEvent(val id: String, val title: String, val dateKey: String)
 
@@ -56,7 +57,7 @@ private fun normalizeEventDate(value: String): String {
 }
 
 @Composable
-fun CalendarPlanner(context: Context) {
+fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: SupabaseRest) {
     val preferences = remember { context.getSharedPreferences("digihub_calendar", Context.MODE_PRIVATE) }
     val events = remember {
         mutableStateListOf<LocalCalendarEvent>().apply {
@@ -74,6 +75,37 @@ fun CalendarPlanner(context: Context) {
     var monthAnchorMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var selectedDate by remember { mutableStateOf(isoDate(Calendar.getInstance())) }
     var eventDraft by remember { mutableStateOf("") }
+    var cloudReady by remember { mutableStateOf(false) }
+    var cloudMessage by remember { mutableStateOf("رویدادهای تقویم روی همین دستگاه ذخیره می‌شوند.") }
+    val syncScope = androidx.compose.runtime.rememberCoroutineScope()
+
+    fun eventPayload(): JSONArray = JSONArray().also { array ->
+        events.forEach { event ->
+            array.put(JSONObject().put("id", event.id).put("title", event.title).put("dateKey", event.dateKey))
+        }
+    }
+
+    LaunchedEffect(session?.userId) {
+        cloudReady = false
+        val signedIn = session ?: run {
+            cloudMessage = "برای همگام‌سازی تقویم وارد حساب شوید."
+            return@LaunchedEffect
+        }
+        cloudMessage = "در حال دریافت رویدادهای ابری…"
+        runCatching { authClient.syncCalendarEvents(signedIn, eventPayload()) }
+            .onSuccess { merged ->
+                events.clear()
+                for (i in 0 until merged.length()) {
+                    val item = merged.getJSONObject(i)
+                    events.add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey"))))
+                }
+                cloudReady = true
+                cloudMessage = "رویدادهای تقویم با حساب کاربری همگام شدند."
+            }
+            .onFailure {
+                cloudMessage = "همگام‌سازی تقویم ناموفق بود؛ اطلاعات محلی حفظ شدند."
+            }
+    }
     val month = remember(monthAnchorMillis, jalaliMode) {
         calendarFor(jalaliMode).apply {
             timeInMillis = monthAnchorMillis
@@ -167,8 +199,16 @@ fun CalendarPlanner(context: Context) {
             onClick = {
                 val title = eventDraft.trim()
                 if (title.isNotEmpty()) {
-                    events.add(LocalCalendarEvent(java.util.UUID.randomUUID().toString(), title, selectedDate))
+                    val newEvent = LocalCalendarEvent(java.util.UUID.randomUUID().toString(), title, selectedDate)
+                    events.add(newEvent)
                     eventDraft = ""
+                    val signedIn = session
+                    if (signedIn != null && cloudReady) {
+                        syncScope.launch {
+                            runCatching { authClient.syncCalendarEvents(signedIn, eventPayload()) }
+                                .onFailure { cloudMessage = "ذخیره رویداد در فضای ابری ناموفق بود؛ رویداد محلی باقی ماند." }
+                        }
+                    }
                 }
             },
             enabled = eventDraft.isNotBlank()
@@ -176,9 +216,19 @@ fun CalendarPlanner(context: Context) {
         visibleEvents.forEach { event ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(event.title, modifier = Modifier.weight(1f).padding(top = 10.dp))
-                Button(onClick = { events.remove(event) }) { Text("حذف") }
+                Button(onClick = {
+                    events.remove(event)
+                    val signedIn = session
+                    if (signedIn != null && cloudReady) {
+                        syncScope.launch {
+                            runCatching { authClient.deletePlannerRows(signedIn, listOf(event.id)) }
+                                .onFailure { cloudMessage = "حذف ابری انجام نشد؛ این رویداد فقط از دستگاه حذف شد." }
+                        }
+                    }
+                }) { Text("حذف") }
             }
         }
         if (visibleEvents.isEmpty()) Text("برای این روز رویدادی ثبت نشده است.", style = MaterialTheme.typography.bodySmall)
+        Text(cloudMessage, style = MaterialTheme.typography.bodySmall)
     }
 }
