@@ -33,7 +33,7 @@
 - [x] Student library viewer for approved resources with short-lived signed URLs.
 - [x] Competition listing, student registration and withdrawal.
 - [x] Authenticated notifications inbox and profile/preferences editor.
-- [ ] Deploy migrations to a real Supabase project and connect Android/Web clients.
+- [x] Deploy migrations to the live Supabase project and connect Web/Android authentication clients.
 - [ ] Add trusted server-side exam scoring and complete official exam delivery UI.
 - [ ] Add behavioral RLS/authorization tests, beyond current schema/trigger smoke tests.
 - [ ] Complete teacher file management, exam builder, question taxonomy and content versioning.
@@ -60,7 +60,16 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [x] Configure the Web client with the project's public publishable key; keep secret/service-role keys out of client code.
 - [x] Enable Web cloud sync for planner tasks, calendar events and study sessions for authenticated users.
 - [x] Add native Android email/password sign-in, sign-up, persisted refreshable session and sign-out.
-- [ ] Implement Android cloud sync and conflict-safe offline reconciliation.
+- [x] Add first-pass Android cloud upsert/read/merge for planner tasks and study sessions (not yet runtime-verified).
+- [ ] Sync Android calendar events, propagate task deletions, add retry queue/background sync and conflict resolution.
 - [ ] Finish live Auth settings hardening, including leaked-password protection.
 - [ ] Reassess remaining SECURITY DEFINER advisor warnings and add behavioral authorization tests.
-- [ ] Run CI for the latest integration commit and resolve any failures before distributing a new APK.
+- [ ] Confirm CI for the latest Android sync commits and resolve any failures before distributing a new APK.
+
+
+## Android cloud sync update (2026-11-29)
+- [x] Add stable UUIDs to Android planner tasks and study sessions, including migration-on-read for legacy local records.
+- [x] Add owner-authenticated PostgREST upsert/read/merge for planner tasks and study sessions.
+- [ ] Add cloud calendar-event sync and task deletion tombstones.
+- [ ] Add encrypted Android token storage, durable retry queue and conflict-resolution policy.
+- [ ] Run emulator/device authentication and cross-device sync tests; latest commit has no confirmed CI result yet.
