@@ -162,6 +162,7 @@ private fun DigiHubApp(context: Context) {
                 CalendarPlanner(context)
                 StudyTools(context)
                 PersonalQuestionBank(context)
+                BackupRestore(context)
                 Text("برنامه‌ریز", style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(
                     value = draft,
