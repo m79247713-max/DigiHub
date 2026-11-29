@@ -43,7 +43,7 @@ export default function BackupPanel() {
       for (const key of BACKUP_KEYS) {
         const incoming = parsed.data[key];
         if (incoming === undefined) continue;
-        if (!Array.isArray(incoming) || incoming.some((item) => !item || typeof item !== "object" || typeof (item as { id?: unknown }).id !== "string")) {
+        if (key === "digihub.practice-exam.active.v1") {\n          if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) throw new Error("ساختار آزمون فعال معتبر نیست.");\n          continue;\n        }\n        if (!Array.isArray(incoming) || incoming.some((item) => !item || typeof item !== "object" || typeof (item as { id?: unknown }).id !== "string")) {
           throw new Error("ساختار یکی از بخش‌های فایل معتبر نیست.");
         }
       }
