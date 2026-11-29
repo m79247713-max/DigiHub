@@ -102,6 +102,7 @@ export default function App() {
       }
       const pendingDeletes = readJson<string[]>(DELETED_PLANNER_KEY, []);
       const deletedIds = new Set(pendingDeletes);
+      let deletePending = false;
       if (pendingDeletes.length > 0) {
         const { error: deleteError } = await supabase
           .from("planner_entries")
@@ -109,7 +110,7 @@ export default function App() {
           .in("id", pendingDeletes)
           .eq("owner_id", userId);
         if (!deleteError) localStorage.setItem(DELETED_PLANNER_KEY, "[]");
-        else setCloudMessage("حذف برخی موارد در صف همگام‌سازی باقی ماند.");
+        else deletePending = true;
       }
       const [plannerResult, sessionResult] = await Promise.all([
         supabase.from("planner_entries").select("id,title,details,completed_at,starts_at").eq("owner_id", userId),
@@ -137,7 +138,9 @@ export default function App() {
       }));
       setSessions((local) => Array.from(new Map([...local, ...cloudSessions].map((item) => [item.id, item])).values()).slice(0, 100));
       setCloudReady(true);
-      setCloudMessage("همگام‌سازی ابری فعال است.");
+      setCloudMessage(deletePending
+        ? "اطلاعات دریافت شد؛ حذف برخی موارد در صف همگام‌سازی باقی مانده است."
+        : "همگام‌سازی ابری فعال است.");
     };
     supabase.auth.getSession().then(({ data }) => loadCloud(data.session?.user.id ?? null));
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
