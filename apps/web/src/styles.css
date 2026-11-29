@@ -117,3 +117,8 @@ footer { margin-top: 22px; line-height: 1.8; }
 .backup-actions button, .backup-import { display: inline-flex; align-items: center; padding: 10px 15px; border: 0; border-radius: 9px; color: #fff; background: #6952c9; cursor: pointer; font-size: 13px; }
 .backup-import input { width: 1px; height: 1px; opacity: 0; position: absolute; pointer-events: none; }
 @media (max-width: 520px) { .backup-card { padding: 16px; } }
+
+.module-nav { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; overflow-x: auto; margin: 16px -4px 20px; padding: 10px 4px; border-bottom: 1px solid #303755; background: rgba(16,20,38,.94); backdrop-filter: blur(12px); }
+.module-nav a { flex: 0 0 auto; padding: 8px 11px; border: 1px solid #303755; border-radius: 9px; color: #d9d5f3; text-decoration: none; font-size: 12px; }
+.module-nav a:hover, .module-nav a:focus-visible { border-color: #a58aff; background: #292449; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
