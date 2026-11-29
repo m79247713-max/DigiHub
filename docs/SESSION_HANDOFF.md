@@ -48,3 +48,16 @@
 - Do not claim deployment, cloud sync, runtime behavior or security testing until actually completed and verified.
 - Keep the full 36-domain roadmap; define deadline deliverables separately rather than deleting scope.
 - Continue in vertical slices, run CI after each stable batch, and update this handoff with real SHAs and results.
+
+## Live Supabase and client integration update (2026-11-29)
+- Live Supabase project: `cxhoyoeqmgnbsbpnkqsc`, URL `https://cxhoyoeqmgnbsbpnkqsc.supabase.co`.
+- Applied DigiHub migrations to the live project. Existing Auth account preserved; its existing admin role transferred to `public.user_roles`.
+- Legacy profiles/support tables were retained under the private schema, not dropped.
+- Live database verification: 21 public application tables, RLS enabled on all 21, zero anonymous table grants, one Auth user, one profile, one admin role. The existing account resolves as admin; a random user does not.
+- Public client uses the project's publishable key only. No secret/service-role key is embedded in the clients or repository.
+- Web client now has a project URL/key fallback and authenticated cloud sync for planner tasks, calendar events and study sessions. Upserts and planner deletions are sent to the owner-scoped RLS tables.
+- Android now has native email/password sign-in/sign-up, session restore/refresh and sign-out through Supabase Auth REST endpoints.
+- Android cloud sync is NOT implemented yet; Android planner, calendar and study features remain local-only.
+- CI for latest integration changes: pending at handoff; latest run link: https://github.com/m79247713-max/DigiHub/actions/runs/46291571882. Do not claim this batch passes until its jobs complete.
+- Remaining live security advisor findings include three authenticated SECURITY DEFINER RPC warnings and disabled leaked-password protection. These require review/configuration; do not describe the project as fully security-audited.
+- Official logo asset remains absent from the repository.
