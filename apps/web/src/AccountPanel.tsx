@@ -5,6 +5,7 @@ import { supabase } from "./supabaseClient";
 export default function AccountPanel() {
   const [session, setSession] = useState<Session | null>(null);
   const [email, setEmail] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,7 +28,7 @@ export default function AccountPanel() {
   async function signUp() {
     if (!supabase || !email.trim() || password.length < 8) return;
     setBusy(true); setMessage("");
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { display_name: displayName.trim() } } });
     setMessage(error ? error.message : data.session ? "حساب ساخته شد و وارد شدید." : "حساب ساخته شد؛ برای فعال‌سازی، ایمیل تأیید را بررسی کنید.");
     setBusy(false);
   }
@@ -44,7 +45,7 @@ export default function AccountPanel() {
     {!supabase ? <p className="empty">اتصال حساب هنوز پیکربندی نشده است. برای فعال‌سازی، آدرس پروژه و کلید عمومی anon در متغیرهای محیطی وب قرار می‌گیرند؛ هیچ کلید مدیریتی نباید در برنامه قرار گیرد.</p> :
       session ? <div className="account-session"><strong>{session.user.email}</strong><button type="button" onClick={signOut} disabled={busy}>خروج از حساب</button></div> :
       <form className="account-form" onSubmit={signIn}>
-        <input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ایمیل" aria-label="ایمیل" />
+        <input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="نام نمایشی (اختیاری)" aria-label="نام نمایشی" />\n        <input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ایمیل" aria-label="ایمیل" />
         <input type="password" required minLength={8} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="گذرواژه (حداقل ۸ نویسه)" aria-label="گذرواژه" />
         <div className="account-actions"><button type="submit" disabled={busy}>ورود</button><button type="button" disabled={busy || password.length < 8 || !email.trim()} onClick={signUp}>ساخت حساب</button></div>
       </form>
