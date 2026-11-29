@@ -1,0 +1,96 @@
+package app.digihub
+
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+
+private val backupGroups = mapOf(
+    "digihub_planner" to listOf("tasks", "study_sessions"),
+    "digihub_calendar" to listOf("events"),
+    "digihub_study_tools" to listOf("notes", "mistakes"),
+    "digihub_question_bank" to listOf("questions")
+)
+
+@Composable
+fun BackupRestore(context: Context) {
+    var message by remember { mutableStateOf("") }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val root = JSONObject()
+                    .put("product", "DigiHub")
+                    .put("schemaVersion", 1)
+                    .put("exportedAt", System.currentTimeMillis())
+                val data = JSONObject()
+                backupGroups.forEach { (group, keys) ->
+                    val prefs = context.getSharedPreferences(group, Context.MODE_PRIVATE)
+                    val values = JSONObject()
+                    keys.forEach { key -> values.put(key, prefs.getString(key, "[]") ?: "[]") }
+                    data.put(group, values)
+                }
+                root.put("data", data)
+                context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(root.toString(2)) }
+                    ?: error("امکان نوشتن فایل وجود ندارد.")
+            }.onSuccess { message = "نسخه پشتیبان ذخیره شد." }
+                .onFailure { message = it.message ?: "ساخت نسخه پشتیبان ناموفق بود." }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error("خواندن فایل ناموفق بود.")
+                require(raw.length <= 5 * 1024 * 1024) { "حجم فایل بیشتر از ۵ مگابایت است." }
+                val root = JSONObject(raw)
+                require(root.optString("product") == "DigiHub" && root.optInt("schemaVersion") == 1) { "فایل پشتیبان معتبر نیست." }
+                val data = root.getJSONObject("data")
+                backupGroups.forEach { (group, keys) ->
+                    val values = data.optJSONObject(group) ?: return@forEach
+                    val prefs = context.getSharedPreferences(group, Context.MODE_PRIVATE)
+                    val editor = prefs.edit()
+                    keys.forEach { key ->
+                        if (values.has(key)) {
+                            val encoded = values.getString(key)
+                            JSONArray(encoded)
+                            editor.putString(key, encoded)
+                        }
+                    }
+                    editor.apply()
+                }
+            }.onSuccess { message = "بازیابی انجام شد. برای بارگذاری داده‌ها، برنامه را دوباره باز کن." }
+                .onFailure { message = it.message ?: "بازیابی ناموفق بود." }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Text("پشتیبان‌گیری و بازیابی", style = MaterialTheme.typography.titleLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { exportLauncher.launch("digihub-backup-${LocalDate.now()}.json") }) { Text("ساخت پشتیبان") }
+            Button(onClick = { importLauncher.launch(arrayOf("application/json", "text/json")) }) { Text("بازیابی فایل") }
+        }
+        if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
+        Text("فایل پشتیبان شامل اطلاعات شخصی است؛ آن را در محل امن نگه‌دار.", style = MaterialTheme.typography.bodySmall)
+    }
+}
