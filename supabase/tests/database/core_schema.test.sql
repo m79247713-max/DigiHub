@@ -1,6 +1,6 @@
 begin;
 
-select plan(25);
+select plan(26);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -42,6 +42,11 @@ select has_column('public', 'support_tickets', 'initial_message', 'support ticke
 select ok(
   exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'admin_set_user_role'),
   'audited administrator role-management function exists'
+);
+
+select ok(
+  exists (select 1 from pg_trigger where tgname = 'audit_question_review_transition' and not tgisinternal),
+  'question approval transitions are audit logged'
 );
 
 select * from finish();
