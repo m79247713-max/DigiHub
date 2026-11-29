@@ -103,7 +103,7 @@ export default function App() {
       date.setDate(first.getDate() + index);
       return date;
     })];
-  }, [visibleMonth]);
+  }, [visibleMonth, calendarMode]);
   const selectedEvents = events.filter((event) => event.date === selectedDate);
   const monthLabel = new Intl.DateTimeFormat(calendarMode === "jalali" ? "fa-IR-u-ca-persian" : "fa-IR-u-ca-gregory", { year: "numeric", month: "long" }).format(visibleMonth);
   useEffect(() => {
