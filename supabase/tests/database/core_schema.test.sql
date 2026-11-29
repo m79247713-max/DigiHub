@@ -1,6 +1,6 @@
 begin;
 
-select plan(12);
+select plan(19);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -22,5 +22,13 @@ select ok(
   'attempt answers have row-level security enabled'
 );
 
+select has_table('public', 'student_notes', 'private student notes table exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.student_notes'::regclass), 'student notes have RLS enabled');
+select has_table('public', 'revision_items', 'revision notebook table exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.revision_items'::regclass), 'revision items have RLS enabled');
+select has_table('public', 'library_resources', 'educational library catalogue exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.library_resources'::regclass), 'library catalogue has RLS enabled');
+select has_table('public', 'competition_events', 'scientific competitions catalogue exists');
+select has_table('public', 'portfolio_items', 'student portfolio table exists');
 select * from finish();
 rollback;
