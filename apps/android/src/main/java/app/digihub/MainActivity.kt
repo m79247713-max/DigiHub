@@ -129,7 +129,9 @@ private fun DigiHubApp(context: Context) {
         runCatching {
             val localTasks = JSONArray().also { array -> tasks.forEach { t -> array.put(JSONObject().put("id", t.id).put("title", t.title).put("completed", t.completed)) } }
             val localSessions = JSONArray().also { array -> sessions.forEach { s -> array.put(JSONObject().put("id", s.id).put("subject", s.subject).put("seconds", s.seconds).put("endedAt", s.endedAt)) } }
-            authClient.syncPlannerAndSessions(signedIn, localTasks, localSessions)
+            val deletedArray = JSONArray(preferences.getString("deleted_planner_ids", "[]") ?: "[]")
+            val deletedIds = (0 until deletedArray.length()).map { deletedArray.getString(it) }
+            authClient.syncPlannerAndSessions(signedIn, localTasks, localSessions, deletedIds)
         }.onSuccess { merged ->
             tasks.clear()
             val mergedTasks = merged.getJSONArray("tasks")
@@ -145,6 +147,7 @@ private fun DigiHubApp(context: Context) {
             }
             persistTasks()
             persistSessions()
+            preferences.edit().remove("deleted_planner_ids").apply()
             cloudSyncMessage = "همگام‌سازی ابری برنامه‌ریز و جلسات مطالعه انجام شد."
         }.onFailure {
             cloudSyncMessage = "همگام‌سازی انجام نشد؛ داده‌های محلی حفظ شدند. ${it.message ?: ""}"
@@ -283,10 +286,16 @@ private fun DigiHubApp(context: Context) {
                             Button(onClick = {
                                 tasks.removeAt(index)
                                 persistTasks()
+                                val deleted = JSONArray(preferences.getString("deleted_planner_ids", "[]") ?: "[]")
+                                deleted.put(task.id)
+                                preferences.edit().putString("deleted_planner_ids", deleted.toString()).apply()
                                 val signedIn = authSession
                                 if (signedIn != null) authScope.launch {
-                                    runCatching { authClient.deletePlannerRows(signedIn, listOf(task.id)) }
-                                        .onFailure { cloudSyncMessage = "حذف ابری انجام نشد؛ کار فقط از دستگاه حذف شد." }
+                                    runCatching {
+                                        val pending = (0 until deleted.length()).map { deleted.getString(it) }
+                                        authClient.deletePlannerRows(signedIn, pending)
+                                    }.onSuccess { preferences.edit().remove("deleted_planner_ids").apply() }
+                                        .onFailure { cloudSyncMessage = "حذف در صف همگام‌سازی قرار گرفت؛ با اتصال بعدی اعمال می‌شود." }
                                 }
                             }) { Text("حذف") }
                         }
