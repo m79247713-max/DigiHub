@@ -265,7 +265,7 @@ export default function App() {
         </form>
         <div className="event-list">
           {selectedEvents.length === 0 ? <p className="empty">برای این روز رویدادی ثبت نشده است.</p> : selectedEvents.map((event) => (
-            <div className="event-row" key={event.id}><span>{event.title}</span><button type="button" onClick={() => setEvents((current) => current.filter((item) => item.id !== event.id))}>حذف</button></div>
+            <div className="event-row" key={event.id}><span>{event.title}</span><button type="button" onClick={() => { setEvents((current) => current.filter((item) => item.id !== event.id)); if (cloudUserId) void supabase.from("planner_entries").delete().eq("id", event.id).eq("owner_id", cloudUserId); }}>حذف</button></div>
           ))}
         </div>
       </section>
@@ -301,7 +301,7 @@ export default function App() {
             {tasks.map((task) => (
               <li className={task.done ? "task done" : "task"} key={task.id}>
                 <label><input type="checkbox" checked={task.done} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: event.target.checked } : item))} /><span>{task.title}</span></label>
-                <button className="delete" type="button" onClick={() => setTasks((current) => current.filter((item) => item.id !== task.id))} aria-label={"حذف " + task.title}>حذف</button>
+                <button className="delete" type="button" onClick={() => { setTasks((current) => current.filter((item) => item.id !== task.id)); if (cloudUserId) void supabase.from("planner_entries").delete().eq("id", task.id).eq("owner_id", cloudUserId); }} aria-label={"حذف " + task.title}>حذف</button>
               </li>
             ))}
           </ul>
