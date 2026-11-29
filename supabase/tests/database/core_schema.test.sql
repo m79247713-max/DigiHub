@@ -59,8 +59,6 @@ select ok(
   'students can withdraw their own competition registrations'
 );
 
-select * from finish();
-rollback;
 
 -- Privileged implementations must remain outside the exposed API schema.
 select ok(
@@ -87,3 +85,7 @@ select ok(
   has_function_privilege('authenticated', 'private.has_role(uuid, public.app_role)', 'EXECUTE'),
   'authenticated requests can use the private helper through validated wrappers and RLS'
 );
+
+
+select * from finish();
+rollback;
