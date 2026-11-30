@@ -71,3 +71,8 @@ The target product is a complete student ecosystem with a powerful educational c
 
 ### Current implementation boundary
 These are target-state requirements, not claims of completed implementation. Current OTP provider configuration, production email delivery, regional SMS delivery, account linking, guardian consent, full global search, complete offline sync, and cross-platform parity require separate implementation and verification.
+
+
+## Google sign-in implementation status
+
+The web account panel supports Google OAuth through Supabase Auth and returns users to the current web origin. Google provider credentials and redirect allow-list entries must be configured in the Supabase and Google Cloud dashboards before the flow can succeed. The OAuth client secret belongs only in Supabase provider settings. Native Android Google OAuth/deep-link handling is not yet implemented; see `AUTH_GOOGLE_SETUP.md` for the web setup and current boundary.
