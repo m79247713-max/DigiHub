@@ -19,7 +19,7 @@
 - [x] Personal multiple-choice question bank on Android and Web.
 - [x] Timed personal practice exam with answer autosave, timer and local result history on Android and Web.
 - [x] JSON backup/restore on Android and Web, including practice exam state.
-- [ ] Replace local prototype persistence with structured repositories, robust offline sync and conflict resolution.
+- [ ] Replace local prototype persistence with structured repositories and complete offline sync. Timestamp-based conflict resolution now exists for planner tasks/calendar events, but runtime tests and cross-device deletion tombstones remain.
 
 ## Backend and role-based workflows
 - [x] PostgreSQL schema for profiles, roles, planner, study sessions, questions and separate answer keys, exams, attempts and answers, support, notes, revision, library, competitions, portfolio, notifications and audit.
@@ -43,13 +43,13 @@
 ## Quality gates
 - [x] Web TypeScript check and production build passed in CI.
 - [x] Android debug build passed in CI.
-- [x] Local Supabase migrations applied and pgTAP schema tests passed: 28 assertions.
+- [x] Local Supabase migrations applied and pgTAP schema tests passed: 34 assertions.
 - [x] CI uploads a debug APK artifact for 14 days.
 - [ ] Android/Web runtime and UI automation tests.
 - [ ] Security review of exam delivery, uploads, social features and admin workflows.
 - [ ] Release signing, release checklist, rollback and migration rehearsal.
 
-Latest fully successful CI run: [46284082488](https://github.com/m79247713-max/DigiHub/actions/runs/46284082488), commit `04e392bd2a36999a4748f21d86b1d8ceb16ce64a`.
+Latest fully successful CI run: [46426441476](https://github.com/m79247713-max/DigiHub/actions/runs/46426441476), commit `3dc9c08ef64035f61636523cd04b55d590d810c8`. Web build, Android debug APK build/upload, and Supabase migration/pgTAP jobs all succeeded.
 
 All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimplemented Phase 1 domains remain on the roadmap; nothing has been silently removed.
 
@@ -63,19 +63,19 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [x] Add first-pass Android cloud upsert/read/merge for planner tasks and study sessions (not yet runtime-verified).
 - [x] Sync Android calendar events with the shared planner table.
 - [x] Queue Android task/calendar deletions as tombstones and apply them during authenticated sync.
-- [ ] Add WorkManager retry scheduling and timestamp-based conflict resolution.
+- [x] Add WorkManager periodic/retry scheduling and timestamp-based conflict resolution for planner tasks/calendar events; cross-device runtime tests remain pending.
 - [ ] Finish live Auth settings hardening, including leaked-password protection.
 - [ ] Reassess remaining SECURITY DEFINER advisor warnings and add behavioral authorization tests.
-- [x] CI passed for Android/Web sync milestone; debug APK artifact uploaded. Device tests and release signing remain.
+- [x] CI passed for timestamp-aware Android/Web planner sync; debug APK artifact uploaded. Device tests and release signing remain.
 
 
 ## Android cloud sync update (2026-11-29)
 - [x] Add stable UUIDs to Android planner tasks and study sessions, including migration-on-read for legacy local records.
 - [x] Add owner-authenticated PostgREST upsert/read/merge for planner tasks and study sessions.
-- [ ] Add cloud calendar-event sync and task deletion tombstones.
+- [x] Add cloud calendar-event sync and task deletion tombstones with retry on authenticated sync.
 - [x] Encrypt Android access/refresh tokens with an Android Keystore AES-GCM key and migrate old local tokens.
-- [ ] Add durable retry queue and conflict-resolution policy.
-- [ ] Run emulator/device authentication and cross-device sync tests; latest commit has no confirmed CI result yet.
+- [x] Add WorkManager periodic/retry scheduling and timestamp-based conflict resolution for Android planner tasks and calendar events; runtime/device verification remains pending.
+- [ ] Run emulator/device authentication and cross-device sync tests; latest CI passed compilation but does not prove runtime behavior.
 
 - [x] Filter calendar-event rows from Android tasks and align session kind with the database constraint.
 - [x] Mask password entry in Android authentication UI.
