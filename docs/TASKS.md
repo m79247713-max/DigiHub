@@ -83,3 +83,18 @@ All 36 product domains remain in `PRODUCT_REQUIREMENTS.md`. Phase 2/3 and unimpl
 - [ ] Test login/sync on an Android device and verify cross-device behavior.
 
 - [x] Make legacy archive migration conditional for clean CI databases.
+
+
+## Approved product expansion and identity roadmap (not yet implemented)
+- [ ] Preserve the approved final vision: complete student ecosystem with a powerful educational core; retain all 36 original domains.
+- [ ] Specify and build the eight cross-domain subsystems: Exam Center, Learning Engine, Scientific Community, Skills & Projects, Opportunities, Marketplace, Academic Intelligence and Control Center.
+- [ ] Add global permission-aware search, content provenance/versioning, notification preferences, data portability, accessibility, operations/observability, integration contracts and trust/safety workflows.
+- [ ] Add optional, privacy-preserving student wellbeing tools; no diagnosis and no AI features.
+- [ ] Design unified identity with multiple scoped roles, qualifications distinct from authorization, least privilege and audited role changes.
+- [ ] Design passwordless email/phone OTP onboarding, verified contact linking, optional password/passkey, account recovery, device/session management and account deletion.
+- [ ] Configure production custom SMTP or Send Email Hook, verified sending domain and SPF/DKIM/DMARC before general email OTP launch.
+- [ ] Select and contract a regional SMS provider; implement Supabase Send SMS Auth Hook, secret management, delivery fallback and country-specific delivery tests before enabling phone OTP for production.
+- [ ] Add OTP expiry, resend cooldown, attempt limits, per-account/IP/device throttling, CAPTCHA/risk controls, generic anti-enumeration responses and security event auditing.
+- [ ] Keep provider secrets and OTP values out of clients, logs, analytics and crash reports; isolate and expire development test OTPs.
+- [ ] Preserve existing email/password users and test account linking/migration to OTP without duplicate accounts or lockout.
+- [ ] Implement guardian-consent workflows where required by age and jurisdiction; minimize collection of student personal data.
