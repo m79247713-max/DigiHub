@@ -34,7 +34,7 @@ import java.util.Locale
 import java.text.NumberFormat
 import kotlinx.coroutines.launch
 
-private data class LocalCalendarEvent(val id: String, val title: String, val dateKey: String)
+private data class LocalCalendarEvent(val id: String, val title: String, val dateKey: String, val updatedAt: Long = System.currentTimeMillis())
 
 private val persianMonthNames = listOf(
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
@@ -75,7 +75,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
                 val array = JSONArray(saved)
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey"))))
+                    add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey")), item.optLong("updatedAt", 0L)))
                 }
             }
         }
@@ -90,7 +90,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
 
     fun eventPayload(): JSONArray = JSONArray().also { array ->
         events.forEach { event ->
-            array.put(JSONObject().put("id", event.id).put("title", event.title).put("dateKey", event.dateKey))
+            array.put(JSONObject().put("id", event.id).put("title", event.title).put("dateKey", event.dateKey).put("updatedAt", event.updatedAt))
         }
     }
 
@@ -106,7 +106,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
                 events.clear()
                 for (i in 0 until merged.length()) {
                     val item = merged.getJSONObject(i)
-                    events.add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey"))))
+                    events.add(LocalCalendarEvent(item.getString("id"), item.getString("title"), normalizeEventDate(item.getString("dateKey")), item.optLong("updatedAt", 0L)))
                 }
                 cloudReady = true
                 deletedEventIds.clear()
@@ -138,7 +138,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
     LaunchedEffect(events.toList()) {
         val array = JSONArray()
         events.forEach { event ->
-            array.put(JSONObject().put("id", event.id).put("title", event.title).put("dateKey", event.dateKey))
+            array.put(JSONObject().put("id", event.id).put("title", event.title).put("dateKey", event.dateKey).put("updatedAt", event.updatedAt))
         }
         preferences.edit().putString("events", array.toString()).apply()
     }
@@ -210,7 +210,7 @@ fun CalendarPlanner(context: Context, session: DigiHubSession?, authClient: Supa
             onClick = {
                 val title = eventDraft.trim()
                 if (title.isNotEmpty()) {
-                    val newEvent = LocalCalendarEvent(java.util.UUID.randomUUID().toString(), title, selectedDate)
+                    val newEvent = LocalCalendarEvent(java.util.UUID.randomUUID().toString(), title, selectedDate, System.currentTimeMillis())
                     events.add(newEvent)
                     eventDraft = ""
                     val signedIn = session
