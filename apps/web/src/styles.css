@@ -250,3 +250,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .competition-item button:disabled { opacity: .45; }
 .competition-item .delete { background: #343b58; }
 @media (max-width: 520px) { .competitions-card { padding: 16px; } .competition-item { align-items: flex-start; flex-direction: column; } }
+
+
+.google-signin { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 16px; padding: 10px 15px; border: 1px solid #59617e; border-radius: 10px; color: #fff; background: #222a47; cursor: pointer; font-weight: 600; }
+.google-signin:hover { border-color: #a58aff; background: #292449; }
+.google-signin:disabled { opacity: .55; cursor: wait; }
+.google-mark { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; color: #1b2037; background: #fff; font: 700 16px Arial, sans-serif; }
+.account-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; color: #a6abc6; font-size: 12px; }
+.account-divider::before, .account-divider::after { content: ""; flex: 1; height: 1px; background: #303755; }
