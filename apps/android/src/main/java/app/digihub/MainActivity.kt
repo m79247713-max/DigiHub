@@ -41,7 +41,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-private data class PlannerTask(val id: String, val title: String, val completed: Boolean = false)
+private data class PlannerTask(val id: String, val title: String, val completed: Boolean = false, val updatedAt: Long = System.currentTimeMillis())
 private data class StudySession(val id: String, val subject: String, val seconds: Int, val endedAt: Long)
 
 class MainActivity : ComponentActivity() {
@@ -68,7 +68,7 @@ private fun DigiHubApp(context: Context) {
                 val array = JSONArray(saved)
                 for (index in 0 until array.length()) {
                     val item = array.getJSONObject(index)
-                    add(PlannerTask(item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }, item.getString("title"), item.optBoolean("completed")) )
+                    add(PlannerTask(item.optString("id").ifBlank { java.util.UUID.randomUUID().toString() }, item.getString("title"), item.optBoolean("completed"), item.optLong("updatedAt", 0L)) )
                 }
             }
         }
@@ -108,7 +108,7 @@ private fun DigiHubApp(context: Context) {
     fun persistTasks() {
         val array = JSONArray()
         tasks.forEach { task ->
-            array.put(JSONObject().put("id", task.id).put("title", task.title).put("completed", task.completed))
+            array.put(JSONObject().put("id", task.id).put("title", task.title).put("completed", task.completed).put("updatedAt", task.updatedAt))
         }
         preferences.edit().putString("tasks", array.toString()).apply()
     }
@@ -130,7 +130,7 @@ private fun DigiHubApp(context: Context) {
         cloudSyncBusy = true
         cloudSyncMessage = "در حال همگام‌سازی برنامه‌ریز و جلسات مطالعه…"
         runCatching {
-            val localTasks = JSONArray().also { array -> tasks.forEach { t -> array.put(JSONObject().put("id", t.id).put("title", t.title).put("completed", t.completed)) } }
+            val localTasks = JSONArray().also { array -> tasks.forEach { t -> array.put(JSONObject().put("id", t.id).put("title", t.title).put("completed", t.completed).put("updatedAt", t.updatedAt)) } }
             val localSessions = JSONArray().also { array -> sessions.forEach { s -> array.put(JSONObject().put("id", s.id).put("subject", s.subject).put("seconds", s.seconds).put("endedAt", s.endedAt)) } }
             val deletedArray = JSONArray(preferences.getString("deleted_planner_ids", "[]") ?: "[]")
             val deletedIds = (0 until deletedArray.length()).map { deletedArray.getString(it) }
@@ -140,7 +140,7 @@ private fun DigiHubApp(context: Context) {
             val mergedTasks = merged.getJSONArray("tasks")
             for (i in 0 until mergedTasks.length()) {
                 val item = mergedTasks.getJSONObject(i)
-                tasks.add(PlannerTask(item.getString("id"), item.getString("title"), item.optBoolean("completed")))
+                tasks.add(PlannerTask(item.getString("id"), item.getString("title"), item.optBoolean("completed"), item.optLong("updatedAt", 0L)))
             }
             sessions.clear()
             val mergedSessions = merged.getJSONArray("sessions")
@@ -281,7 +281,7 @@ private fun DigiHubApp(context: Context) {
                             Checkbox(
                                 checked = task.completed,
                                 onCheckedChange = { checked ->
-                                    tasks[index] = task.copy(completed = checked)
+                                    tasks[index] = task.copy(completed = checked, updatedAt = System.currentTimeMillis())
                                     persistTasks()
                                 }
                             )
