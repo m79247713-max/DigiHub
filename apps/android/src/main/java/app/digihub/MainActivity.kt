@@ -1,6 +1,8 @@
 package app.digihub
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateListOf
@@ -40,14 +43,22 @@ import org.json.JSONObject
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
 
 private data class PlannerTask(val id: String, val title: String, val completed: Boolean = false, val updatedAt: Long = System.currentTimeMillis())
 private data class StudySession(val id: String, val subject: String, val seconds: Int, val endedAt: Long)
 
 class MainActivity : ComponentActivity() {
+    private val oauthCallback = MutableStateFlow<Uri?>(null)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { DigiHubApp(applicationContext) }
+        oauthCallback.value = intent?.data
+        setContent { DigiHubApp(this, oauthCallback) }
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        oauthCallback.value = intent.data
     }
 }
 
@@ -59,7 +70,7 @@ private fun formatDuration(totalSeconds: Int): String {
 }
 
 @Composable
-private fun DigiHubApp(context: Context) {
+private fun DigiHubApp(context: Context, oauthCallback: MutableStateFlow<Uri?>) {
     val preferences = remember { context.getSharedPreferences("digihub_planner", Context.MODE_PRIVATE) }
     val tasks = remember {
         mutableStateListOf<PlannerTask>().apply {
@@ -97,6 +108,17 @@ private fun DigiHubApp(context: Context) {
     var authSession by remember { mutableStateOf<DigiHubSession?>(null) }
     var authMessage by remember { mutableStateOf("برای همگام‌سازی بین دستگاه‌ها وارد حساب شوید.") }
     var authBusy by remember { mutableStateOf(false) }
+    val callbackUri by oauthCallback.collectAsState()
+    LaunchedEffect(callbackUri) {
+        val uri = callbackUri ?: return@LaunchedEffect
+        if (uri.scheme != "app.digihub" || uri.host != "login-callback") return@LaunchedEffect
+        oauthCallback.value = null
+        authBusy = true
+        runCatching { authClient.completeGoogleOAuth(uri) }
+            .onSuccess { authSession = it; authMessage = "ورود با Google انجام شد؛ ${it.email}" }
+            .onFailure { authMessage = it.message ?: "ورود با Google ناموفق بود." }
+        authBusy = false
+    }
 
     LaunchedEffect(Unit) {
         DigiHubSyncScheduler.schedule(context)
@@ -179,6 +201,19 @@ private fun DigiHubApp(context: Context) {
                 Text("DigiHub", style = MaterialTheme.typography.headlineLarge)
                 Text("حساب کاربری", style = MaterialTheme.typography.titleLarge)
                 if (authSession == null) {
+                    OutlinedButton(
+                        enabled = !authBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            authBusy = true
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, authClient.createGoogleOAuthUrl()))
+                            }.onFailure {
+                                authMessage = it.message ?: "شروع ورود با Google ناموفق بود."
+                                authBusy = false
+                            }
+                        }
+                    ) { Text(if (authBusy) "در انتظار ورود با Google…" else "ادامه با Google") }
                     OutlinedTextField(value = authName, onValueChange = { authName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نام نمایشی (برای ثبت‌نام)") }, singleLine = true)
                     OutlinedTextField(value = authEmail, onValueChange = { authEmail = it }, modifier = Modifier.fillMaxWidth(), label = { Text("ایمیل") }, singleLine = true)
                     OutlinedTextField(value = authPassword, onValueChange = { authPassword = it }, modifier = Modifier.fillMaxWidth(), label = { Text("گذرواژه") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
