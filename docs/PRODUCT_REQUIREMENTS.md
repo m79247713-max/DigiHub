@@ -112,3 +112,69 @@ League thresholds, promotion/relegation rules, participant grouping and season c
 - Self-approval is technically blocked; review, appeal and escalation events are auditable.
 - Users can control public leaderboard visibility without losing access to learning features.
 - Season scoring and promotion/relegation are covered by automated tests for duplicates, collusion patterns, ties, reversals and disputed reviews.
+
+
+## Final product vision and cross-domain subsystem requirements
+
+The approved strategic identity is **a complete student ecosystem with a powerful educational core**, combining the education platform, student ecosystem and super-app models. The product connects learning, practice, assessment, collaboration, skills, opportunities and student services into coherent journeys. This expands and clarifies the existing 36 domains; it does not replace or reduce them.
+
+### Eight cross-domain product subsystems
+These are product/architecture groupings across the existing domains, not separate apps:
+1. **Exam Center:** unified catalog and archive for school, teacher, institutional, practice, diagnostic, gifted/entrance and comprehensive exams; verified source/provenance; exam builder; controlled publication windows; secure answer keys; reliable server-side scoring; review/explanations; attempt history; comparison and topic analytics.
+2. **Learning Engine:** curriculum/topic graph, prerequisites, learning paths, mastery evidence, flashcards, Leitner/SM-2 spaced repetition, revision scheduling, adaptive weekly plans using transparent deterministic rules, manual overrides and explanations for every suggested schedule change.
+3. **Scientific Community:** subject-scoped Q&A, study circles, collaborative focus rooms, peer-created questions/flashcards/notes, citations and author attribution, quality review, helper qualification, reporting, appeals, human moderation and anti-abuse controls. No AI moderation or AI-generated content.
+4. **Skills & Projects:** structured skill pathways, project briefs, teams, roles, milestones, task boards, evidence/artifacts, peer/teacher feedback, portfolio entries and verifiable completion records.
+5. **Opportunities:** curated and dated olympiads, festivals, scholarships, competitions, events, courses and application deadlines; filters by grade, track, location and eligibility; source, last-verified date and expiry status.
+6. **Marketplace:** approved educational resources, courses and services; provider onboarding and verification; transparent pricing and terms; order lifecycle; support/disputes/refunds; moderation; billing integration only when legally and operationally ready.
+7. **Academic Intelligence:** deterministic score/grade simulator, topic mastery and weakness analysis, error taxonomy (knowledge gap, misconception, calculation, carelessness, time management), trend analysis, explainable reports and exportable academic portfolio. No opaque or AI-based decisions.
+8. **Control Center:** centralized governance for users, roles, permissions, content, exams, taxonomy, providers, announcements, support, subscriptions, reports, audit, feature flags, service health, privacy requests and incident handling.
+
+### Additional cross-cutting capabilities
+- **Unified identity and authorization:** one account may hold multiple scoped roles (e.g. student and subject-specific Scientific Helper); distinguish identity, profile, qualification, membership and authorization. Role grants are server-controlled, least-privilege and audited.
+- **Global discovery:** unified search across exams, questions, library resources, notes, people, groups, courses, projects, opportunities and services, with permission-aware results, filters, typo tolerance and safe indexing.
+- **Content provenance and lifecycle:** source/licence, author, version, review status, publication date, revision history, withdrawal, correction, expiry and attribution for every shared resource.
+- **Notification center:** in-app inbox plus opt-in email/push/SMS channels, per-category preferences, quiet hours, deduplication, delivery status and rate controls. Authentication codes are transactional security messages, not marketing notifications.
+- **Data portability and continuity:** export, restore, account recovery, device migration, retention controls and deletion workflows with clear consequences and legally required exceptions.
+- **Accessibility and inclusion:** screen-reader semantics, keyboard navigation, scalable typography, contrast, reduced motion, low-bandwidth mode, localization, RTL/LTR and accessible exam interactions.
+- **Reliability and operations:** monitoring, structured logs without secrets/OTP values, crash reporting, backups, disaster recovery, incident response, status communication, staged rollout, feature flags and rollback.
+- **Integration layer:** documented versioned APIs and event contracts, scoped service credentials, idempotency, webhooks with signature verification, quotas and partner revocation. No privileged keys in client apps.
+- **Trust and safety:** student-appropriate privacy defaults, scoped communication, blocking/reporting, anti-harassment, human escalation, transparent enforcement, appeals and data minimization.
+- **Wellbeing tools:** optional focus/break prompts, eye-rest reminders, stretch prompts and calm-before-exam routines; informational only, not diagnosis or medical advice. Minimize collection and keep personal wellbeing data private and user-controlled.
+
+### Learning and community acceptance principles
+- Every official exam has a publisher, source, version, publication window, attempt policy and server-side scoring policy.
+- Answer keys and unreleased questions are never included in student API responses, app bundles, logs or public storage.
+- Student-created material is distinguished from verified/official material; author attribution and revision history are retained.
+- Review permissions are scoped by subject and content type; no self-review or self-approval.
+- Community ranking and leagues never grant administrative privileges and never gate essential learning tools.
+- Adaptive plans explain their inputs and can be edited or dismissed by the student.
+- Opportunity listings show source and last verification date; expired or uncertain listings are clearly marked.
+- Marketplace providers and listings require review; complaints and refunds have auditable workflows.
+- Search and discovery never reveal private profiles, private groups, private files, exam keys or other unauthorized records.
+
+## Registration, verification and account recovery policy
+
+### Student-friendly registration journey
+1. Welcome screen offers **Create account** or **Sign in**.
+2. User chooses a verified contact method: phone number or email. The preferred method can be localized by market, but the user can choose the alternative.
+3. Normalize and validate the contact value; show a masked destination and request a one-time verification code.
+4. Send a short-lived code through the configured provider. The user enters it in the app; verification is performed by Supabase Auth, never by client-side comparison.
+5. Only after successful verification, create/complete the profile: display name, unique username, grade/education stage and optional school/region fields. Collect only data needed. Do not require an exact birth date or public phone number for ordinary use.
+6. Present age-appropriate terms and privacy information. Where applicable law or age requires guardian involvement, use a clear guardian consent/verification flow before enabling affected features.
+7. Offer an optional second contact method and optional passkey/password for convenience and recovery. Do not force a password if passwordless sign-in is available.
+8. Complete onboarding with privacy defaults, notification preferences and a short feature tour; allow nonessential profile fields to be skipped and completed later.
+
+### OTP delivery and verification
+- Support **email OTP and phone/SMS OTP** through Supabase Auth. Use a regional SMS provider through the Supabase Send SMS Auth Hook when the operating market requires it; provider credentials and hook secrets remain server-side.
+- For a Persian-first launch, prefer phone OTP only after a suitable local/regional SMS provider has been contracted, configured and delivery-tested. Keep email OTP as a real alternative and recovery method. Do not assume a default SMS provider can deliver reliably to every country.
+- For production email OTP, configure dedicated custom SMTP or a Send Email Auth Hook, a verified sending domain, SPF/DKIM/DMARC and branded transactional templates. Supabase built-in SMTP is for testing, not production delivery.
+- Use a six-digit code, a short configurable validity window (initial target five minutes), resend cooldown, bounded verification attempts, per-account/per-IP/device throttles, abuse monitoring and CAPTCHA/risk checks where appropriate. Configure provider and Supabase limits consistently.
+- Never log, persist in app databases, expose in analytics, send in URLs, or include OTP values in crash reports. Never hardcode a shared production code. Development test OTPs must be isolated from production and removed/expired before launch.
+- Avoid account enumeration: responses should not reveal whether a phone/email is already registered. Provide safe resend and recovery messaging.
+- Change contact only after verifying the new contact and, for sensitive changes, re-authenticating the existing account. Notify the old verified channel about security-sensitive changes.
+- Provide session/device management, sign-out from one/all devices, refresh-token rotation, recovery through a verified alternate channel and secure account deletion.
+- Provide delivery-provider fallback and queue/retry observability without exposing codes. Do not silently mark a contact verified when delivery fails.
+- OTP is for authentication/verification only; never use it for advertising or bulk announcements.
+
+### Authentication decision for initial release
+Use **passwordless OTP as the preferred onboarding path**, with email and phone options. Do not remove existing email/password capability until migration and recovery are tested; existing users must continue to sign in. Support gradual transition and linking verified contact methods to the same account without duplicate identities. Final default channel and SMS vendor are deployment decisions based on verified provider coverage, cost, privacy and delivery tests, not assumptions in client code.
