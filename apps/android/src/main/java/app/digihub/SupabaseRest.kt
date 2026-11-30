@@ -116,13 +116,25 @@ class SupabaseRest(context: Context) {
                 }
             } finally { connection.disconnect() }
         }
+        val remoteTasksBefore = requestArray("planner_entries?select=id,title,details,completed_at,updated_at&owner_id=eq.${session.userId}")
+        val remoteTaskById = (0 until remoteTasksBefore.length()).associateBy(
+            { remoteTasksBefore.getJSONObject(it).getString("id") },
+            { remoteTasksBefore.getJSONObject(it) }
+        )
         val taskRows = JSONArray()
         for (i in 0 until localTasks.length()) {
             val item = localTasks.getJSONObject(i)
-            taskRows.put(JSONObject().put("id", item.getString("id")).put("owner_id", session.userId)
+            val id = item.getString("id")
+            val localUpdatedAt = item.optLong("updatedAt", 0L)
+            val remoteUpdatedAt = remoteTaskById[id]?.let { remote ->
+                runCatching { java.time.Instant.parse(remote.optString("updated_at")).toEpochMilli() }.getOrDefault(0L)
+            } ?: Long.MIN_VALUE
+            if (remoteTaskById.containsKey(id) && localUpdatedAt < remoteUpdatedAt) continue
+            val updatedAt = java.time.Instant.ofEpochMilli(localUpdatedAt).toString()
+            taskRows.put(JSONObject().put("id", id).put("owner_id", session.userId)
                 .put("title", item.getString("title")).put("details", "")
-                .put("is_all_day", true).put("completed_at", if (item.optBoolean("completed")) java.time.Instant.now().toString() else JSONObject.NULL)
-                .put("recurrence", JSONObject()))
+                .put("is_all_day", true).put("completed_at", if (item.optBoolean("completed")) updatedAt else JSONObject.NULL)
+                .put("updated_at", updatedAt).put("recurrence", JSONObject()))
         }
         val sessionRows = JSONArray()
         for (i in 0 until localSessions.length()) {
@@ -138,20 +150,18 @@ class SupabaseRest(context: Context) {
         deletePlannerRows(session, deletedIds)
         upsert("planner_entries", taskRows)
         upsert("study_sessions", sessionRows)
-        val remoteTasks = requestArray("planner_entries?select=id,title,details,completed_at&owner_id=eq.${session.userId}")
+        val remoteTasks = requestArray("planner_entries?select=id,title,details,completed_at,updated_at&owner_id=eq.${session.userId}")
         val remoteSessions = requestArray("study_sessions?select=id,subject,duration_seconds,ended_at&owner_id=eq.${session.userId}")
         val taskMap = linkedMapOf<String, JSONObject>()
-        for (i in 0 until localTasks.length()) {
-            val item = localTasks.getJSONObject(i)
-            taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("completed", item.optBoolean("completed"))
-        }
         for (i in 0 until remoteTasks.length()) {
             val item = remoteTasks.getJSONObject(i)
             val details = item.optString("details", "").trim()
             val metadata = runCatching { JSONObject(details.ifBlank { "{}" }) }.getOrDefault(JSONObject())
-            val kind = metadata.optString("kind")
-            if (kind != "calendar_event") {
-                taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("completed", !item.isNull("completed_at"))
+            if (metadata.optString("kind") != "calendar_event") {
+                val updatedAt = runCatching { java.time.Instant.parse(item.optString("updated_at")).toEpochMilli() }.getOrDefault(0L)
+                taskMap[item.getString("id")] = JSONObject().put("id", item.getString("id"))
+                    .put("title", item.getString("title")).put("completed", !item.isNull("completed_at"))
+                    .put("updatedAt", updatedAt)
             }
         }
         val sessionMap = linkedMapOf<String, JSONObject>()
@@ -185,16 +195,29 @@ class SupabaseRest(context: Context) {
             } finally { connection.disconnect() }
         }
         deletePlannerRows(session, deletedIds)
+        val remoteBefore = requestArray("planner_entries?select=id,updated_at&owner_id=eq.${session.userId}")
+        val remoteById = (0 until remoteBefore.length()).associateBy(
+            { remoteBefore.getJSONObject(it).getString("id") },
+            { remoteBefore.getJSONObject(it) }
+        )
         if (localEvents.length() > 0) {
             val rows = JSONArray()
             for (i in 0 until localEvents.length()) {
                 val item = localEvents.getJSONObject(i)
+                val id = item.getString("id")
+                val localUpdatedAt = item.optLong("updatedAt", 0L)
+                val remoteUpdatedAt = remoteById[id]?.let { remote ->
+                    runCatching { java.time.Instant.parse(remote.optString("updated_at")).toEpochMilli() }.getOrDefault(0L)
+                } ?: Long.MIN_VALUE
+                if (remoteById.containsKey(id) && localUpdatedAt < remoteUpdatedAt) continue
                 val date = item.getString("dateKey")
                 val start = java.time.LocalDate.parse(date).atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toOffsetDateTime().toString()
-                rows.put(JSONObject().put("id", item.getString("id")).put("owner_id", session.userId)
+                rows.put(JSONObject().put("id", id).put("owner_id", session.userId)
                     .put("title", item.getString("title"))
                     .put("details", JSONObject().put("kind", "calendar_event").put("date", date).toString())
-                    .put("starts_at", start).put("is_all_day", true).put("recurrence", JSONObject()))
+                    .put("starts_at", start).put("is_all_day", true)
+                    .put("updated_at", java.time.Instant.ofEpochMilli(localUpdatedAt).toString())
+                    .put("recurrence", JSONObject()))
             }
             val connection = (URL("$baseUrl/rest/v1/planner_entries?on_conflict=id").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"; connectTimeout = 15000; readTimeout = 15000; doOutput = true
@@ -212,18 +235,16 @@ class SupabaseRest(context: Context) {
                 }
             } finally { connection.disconnect() }
         }
-        val remote = requestArray("planner_entries?select=id,title,details&owner_id=eq.${session.userId}")
+        val remote = requestArray("planner_entries?select=id,title,details,updated_at&owner_id=eq.${session.userId}")
         val merged = linkedMapOf<String, JSONObject>()
-        for (i in 0 until localEvents.length()) {
-            val item = localEvents.getJSONObject(i)
-            merged[item.getString("id")] = JSONObject().put("id", item.getString("id")).put("title", item.getString("title")).put("dateKey", item.getString("dateKey"))
-        }
         for (i in 0 until remote.length()) {
             val item = remote.getJSONObject(i)
             val meta = runCatching { JSONObject(item.optString("details", "{}")) }.getOrDefault(JSONObject())
             if (meta.optString("kind") == "calendar_event" && meta.has("date")) {
+                val updatedAt = runCatching { java.time.Instant.parse(item.optString("updated_at")).toEpochMilli() }.getOrDefault(0L)
                 merged[item.getString("id")] = JSONObject().put("id", item.getString("id"))
                     .put("title", item.getString("title")).put("dateKey", meta.getString("date"))
+                    .put("updatedAt", updatedAt)
             }
         }
         JSONArray(merged.values.toList())
