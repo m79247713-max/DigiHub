@@ -43,3 +43,31 @@ GitHub Actions currently runs:
 These gates do not prove physical-device behavior. Release acceptance still requires Android device tests (including offline/online transitions, session refresh, background sync, calendar correctness and alarm/notification behavior), browser tests, cross-device sync tests, authorization tests using real authenticated sessions, and a signed release build. Keep the debug APK clearly distinguished from a production release.
 
 Ship tested vertical slices with explicit acceptance criteria. Keep Android and web native to their platforms while sharing backend contracts and domain rules.
+
+
+## Approved target architecture additions (design requirements; not all implemented)
+
+### Product composition
+The target product is a complete student ecosystem with a powerful educational core. The eight cross-domain subsystems are Exam Center, Learning Engine, Scientific Community, Skills & Projects, Opportunities, Marketplace, Academic Intelligence and Control Center. They are logical bounded contexts over shared identity, content, notification, search, audit and data services—not eight independent applications. Preserve the 36-domain scope in `PRODUCT_REQUIREMENTS.md`.
+
+### Identity and authentication
+- Supabase Auth remains the identity provider. Support passwordless email OTP and phone/SMS OTP, while maintaining compatibility for existing email/password accounts until verified migration is complete.
+- The client requests and verifies OTP using Supabase Auth APIs; it never generates or validates codes locally.
+- Production email delivery requires custom SMTP or a Send Email Auth Hook and verified sending-domain configuration. Built-in Supabase SMTP is development/testing only.
+- Phone delivery uses a configured SMS provider or the Supabase Send SMS Auth Hook for a regional provider. Provider API keys and webhook secrets are server-side secrets only.
+- Keep delivery provider abstracted behind Auth configuration/hooks so the app does not depend on a single SMS vendor. Add delivery fallback, throttling and observable failure states.
+- Target six-digit OTPs with a configurable short expiry (initial target five minutes), resend cooldown, attempt caps, per-account/IP/device rate limits, CAPTCHA/risk controls and generic responses that prevent account enumeration.
+- OTPs must not appear in app tables, logs, telemetry, URLs or crash reports. Development test numbers/codes must never ship to production.
+- Profile completion follows successful verification. Collect minimal data; keep phone/email private; make optional profile fields optional. Apply age-appropriate consent and guardian workflows where required by jurisdiction.
+- Support linking a second verified contact, secure contact changes, session/device management, recovery and account deletion. Never silently create duplicate accounts when linking identities.
+- Authentication messages are transactional security messages and must be separated from marketing/announcement channels.
+
+### Shared platform services
+- Define versioned API contracts, domain events, idempotency keys and scoped service credentials for cross-module workflows and future integrations.
+- Build permission-aware global search; content provenance/versioning; notification preferences and delivery status; user data export/restore/deletion; accessibility; observability; backup/disaster recovery; incident handling; staged rollout and rollback.
+- Keep role, qualification, membership and identity as separate concepts. A user can hold multiple scoped roles; authorization remains server-side and audited.
+- Community, marketplace and opportunity discovery must enforce privacy and age-appropriate trust/safety controls before public launch.
+- All wellbeing features are optional, private by default, data-minimizing and informational rather than diagnostic.
+
+### Current implementation boundary
+These are target-state requirements, not claims of completed implementation. Current OTP provider configuration, production email delivery, regional SMS delivery, account linking, guardian consent, full global search, complete offline sync, and cross-platform parity require separate implementation and verification.
