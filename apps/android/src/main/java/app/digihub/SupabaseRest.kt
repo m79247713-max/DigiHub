@@ -3,6 +3,10 @@ package app.digihub
 import android.content.Context
 import java.net.HttpURLConnection
 import java.net.URL
+import android.net.Uri
+import java.security.MessageDigest
+import java.security.SecureRandom
+import android.util.Base64
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +43,37 @@ class SupabaseRest(context: Context) {
             }
             return if (text.isBlank()) JSONObject() else JSONObject(text)
         } finally { connection.disconnect() }
+    }
+
+    fun createGoogleOAuthUrl(): Uri {
+        val verifierBytes = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        val verifier = Base64.encodeToString(verifierBytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        val challengeBytes = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        val challenge = Base64.encodeToString(challengeBytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        tokenStore.put("oauth_code_verifier", verifier)
+        val redirect = "app.digihub://login-callback"
+        return Uri.parse("$baseUrl/auth/v1/authorize").buildUpon()
+            .appendQueryParameter("provider", "google")
+            .appendQueryParameter("redirect_to", redirect)
+            .appendQueryParameter("code_challenge", challenge)
+            .appendQueryParameter("code_challenge_method", "s256")
+            .build()
+    }
+
+    suspend fun completeGoogleOAuth(callback: Uri): DigiHubSession = withContext(Dispatchers.IO) {
+        val error = callback.getQueryParameter("error_description") ?: callback.getQueryParameter("error")
+        if (!error.isNullOrBlank()) throw IllegalStateException("ورود با Google لغو شد یا خطا داشت: $error")
+        val code = callback.getQueryParameter("code")
+            ?: throw IllegalStateException("کد بازگشت از Google دریافت نشد.")
+        val verifier = tokenStore.get("oauth_code_verifier")
+            ?: throw IllegalStateException("اطلاعات نشست امن ورود پیدا نشد؛ دوباره تلاش کنید.")
+        val json = request(
+            "/auth/v1/token?grant_type=pkce",
+            "POST",
+            JSONObject().put("auth_code", code).put("code_verifier", verifier)
+        )
+        tokenStore.put("oauth_code_verifier", "")
+        save(json)
     }
 
     suspend fun signIn(email: String, password: String): DigiHubSession = withContext(Dispatchers.IO) {
