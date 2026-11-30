@@ -17,9 +17,9 @@ import NotificationPanel from "./NotificationPanel";
 import LibraryPanel from "./LibraryPanel";
 import CompetitionPanel from "./CompetitionPanel";
 
-type Task = { id: string; title: string; done: boolean };
+type Task = { id: string; title: string; done: boolean; updatedAt?: string };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
-type CalendarEvent = { id: string; title: string; date: string };
+type CalendarEvent = { id: string; title: string; date: string; updatedAt?: string };
 const EVENTS_KEY = "digihub.calendar.events.v1";
 const persianParts = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric" });
 function persianDay(date: Date) {
@@ -69,6 +69,17 @@ function readJson<T>(key: string, fallback: T): T {
   }
 }
 
+function mergeByUpdatedAt<T extends { id: string; updatedAt?: string }>(local: T[], cloud: T[]): T[] {
+  const merged = new Map<string, T>();
+  for (const item of [...local, ...cloud]) {
+    const previous = merged.get(item.id);
+    const previousTime = Date.parse(previous?.updatedAt ?? "") || 0;
+    const itemTime = Date.parse(item.updatedAt ?? "") || 0;
+    if (!previous || itemTime >= previousTime) merged.set(item.id, item);
+  }
+  return [...merged.values()];
+}
+
 function formatTime(totalSeconds: number) {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -113,7 +124,7 @@ export default function App() {
         else deletePending = true;
       }
       const [plannerResult, sessionResult] = await Promise.all([
-        supabase.from("planner_entries").select("id,title,details,completed_at,starts_at").eq("owner_id", userId),
+        supabase.from("planner_entries").select("id,title,details,completed_at,starts_at,updated_at").eq("owner_id", userId),
         supabase.from("study_sessions").select("id,subject,duration_seconds,ended_at").eq("owner_id", userId).order("ended_at", { ascending: false }).limit(100),
       ]);
       if (!active) return;
@@ -127,11 +138,11 @@ export default function App() {
         if (deletedIds.has(row.id)) continue;
         let meta: { kind?: string; date?: string } = {};
         try { meta = JSON.parse(row.details || "{}"); } catch { /* keep as task */ }
-        if (meta.kind === "calendar_event" && meta.date) cloudEvents.push({ id: row.id, title: row.title, date: meta.date });
-        else cloudTasks.push({ id: row.id, title: row.title, done: Boolean(row.completed_at) });
+        if (meta.kind === "calendar_event" && meta.date) cloudEvents.push({ id: row.id, title: row.title, date: meta.date, updatedAt: row.updated_at });
+        else cloudTasks.push({ id: row.id, title: row.title, done: Boolean(row.completed_at), updatedAt: row.updated_at });
       }
-      setTasks((local) => Array.from(new Map([...local, ...cloudTasks].map((item) => [item.id, item])).values()));
-      setEvents((local) => Array.from(new Map([...local, ...cloudEvents].map((item) => [item.id, item])).values()));
+      setTasks((local) => mergeByUpdatedAt(local, cloudTasks));
+      setEvents((local) => mergeByUpdatedAt(local, cloudEvents));
       const cloudSessions: StudySession[] = (sessionResult.data ?? []).map((row) => ({
         id: row.id, subject: row.subject || "مطالعه آزاد",
         seconds: row.duration_seconds || 0, endedAt: row.ended_at || new Date().toISOString(),
@@ -154,12 +165,14 @@ export default function App() {
     const rows = [
       ...tasks.map((task) => ({
         id: task.id, owner_id: cloudUserId, title: task.title, details: JSON.stringify({ kind: "task" }),
-        completed_at: task.done ? new Date().toISOString() : null,
+        completed_at: task.done ? (task.updatedAt ?? new Date().toISOString()) : null,
+        updated_at: task.updatedAt ?? new Date().toISOString(),
       })),
       ...events.map((event) => ({
         id: event.id, owner_id: cloudUserId, title: event.title,
         details: JSON.stringify({ kind: "calendar_event", date: event.date }),
         starts_at: new Date(event.date + "T12:00:00").toISOString(),
+        updated_at: event.updatedAt ?? new Date().toISOString(),
       })),
     ];
     if (rows.length) void supabase.from("planner_entries").upsert(rows, { onConflict: "id" })
@@ -210,7 +223,7 @@ export default function App() {
     event.preventDefault();
     const title = draft.trim();
     if (!title) return;
-    setTasks((current) => [...current, { id: crypto.randomUUID(), title, done: false }]);
+    setTasks((current) => [...current, { id: crypto.randomUUID(), title, done: false, updatedAt: new Date().toISOString() }]);
     setDraft("");
   }
 
@@ -292,7 +305,7 @@ export default function App() {
           event.preventDefault();
           const title = eventDraft.trim();
           if (!title) return;
-          setEvents((current) => [...current, { id: crypto.randomUUID(), title, date: selectedDate }]);
+          setEvents((current) => [...current, { id: crypto.randomUUID(), title, date: selectedDate, updatedAt: new Date().toISOString() }]);
           setEventDraft("");
         }}>
           <input value={eventDraft} onChange={(event) => setEventDraft(event.target.value)} placeholder="رویداد، امتحان یا کلاس جدید" aria-label="عنوان رویداد" />
@@ -335,7 +348,7 @@ export default function App() {
           <ul className="task-list">
             {tasks.map((task) => (
               <li className={task.done ? "task done" : "task"} key={task.id}>
-                <label><input type="checkbox" checked={task.done} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: event.target.checked } : item))} /><span>{task.title}</span></label>
+                <label><input type="checkbox" checked={task.done} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, done: event.target.checked, updatedAt: new Date().toISOString() } : item))} /><span>{task.title}</span></label>
                 <button className="delete" type="button" onClick={() => { setTasks((current) => current.filter((item) => item.id !== task.id)); void deletePlannerEntry(task.id); }} aria-label={"حذف " + task.title}>حذف</button>
               </li>
             ))}
