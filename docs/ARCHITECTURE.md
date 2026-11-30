@@ -21,7 +21,7 @@
 
 The current Android and web clients synchronize planner tasks, calendar events and study sessions. Android uses encrypted local token storage and WorkManager retries; web stores local-first data in browser storage. Other modules must be treated as local-only or module-specific until their own sync contract is implemented and tested.
 
-The current merge behavior is ID-based. It is not a full conflict-resolution protocol: there is no universal revision counter, timestamp arbitration, or user-visible conflict workflow yet. Web planner deletions are queued locally and retried on the next authenticated sync so offline deletions do not reappear from the server.
+The current merge behavior uses `updated_at` timestamp arbitration for planner tasks and calendar events on both clients; study sessions are deduplicated by ID. This is a limited last-write-wins policy, not a complete conflict-resolution protocol: there is no universal revision counter, user-visible conflict workflow, or sync contract for the other modules. Web and Android queue local hard deletions and retry them on authenticated sync. These queues do not yet provide server-side deletion tombstones, so a different device holding an old offline copy could re-upload a deleted item. That edge case remains open.
 
 ## Security and privacy
 
