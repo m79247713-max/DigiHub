@@ -16,6 +16,7 @@ import AdminAuditPanel from "./AdminAuditPanel";
 import NotificationPanel from "./NotificationPanel";
 import LibraryPanel from "./LibraryPanel";
 import CompetitionPanel from "./CompetitionPanel";
+import TemplateStudio from "./TemplateStudio";
 
 type Task = { id: string; title: string; done: boolean; updatedAt?: string };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
@@ -269,7 +270,7 @@ export default function App() {
         <span className="version">نسخه ۱.۰.۰</span>
       </header>
       <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">
-        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#analytics">گزارش</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#profile">پروفایل</a><a href="#notifications">اعلان‌ها</a><a href="#library">کتابخانه</a><a href="#competitions">رقابت‌ها</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a><a href="#support">پشتیبانی</a><a href="#admin-support">پاسخ‌گویی</a><a href="#teacher">معلم</a><a href="#admin-users">کاربران</a><a href="#admin-audit">حسابرسی</a>
+        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#analytics">گزارش</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#profile">پروفایل</a><a href="#notifications">اعلان‌ها</a><a href="#library">کتابخانه</a><a href="#templates">قالب آموزشی</a><a href="#competitions">رقابت‌ها</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a><a href="#support">پشتیبانی</a><a href="#admin-support">پاسخ‌گویی</a><a href="#teacher">معلم</a><a href="#admin-users">کاربران</a><a href="#admin-audit">حسابرسی</a>
       </nav>
       <section className="welcome">
         <p className="eyebrow">فضای دانش‌آموزی</p>
@@ -359,6 +360,7 @@ export default function App() {
       <ProfilePanel />
       <NotificationPanel />
       <LibraryPanel />
+      <TemplateStudio />
       <CompetitionPanel />
       <StudyTools />
       <QuestionBank />
