@@ -99,9 +99,18 @@
 - Light and dark themes share the same page structure. The preview contains a cover and an internal page.
 - Content can be loaded from local notes (`digihub.notes.v1`), the personal question bank (`digihub.personal-question-bank.v1`), and the mistake notebook (`digihub.mistakes.v1`), then edited before export.
 - PDF is produced through the browser print dialog ("Save as PDF"). PowerPoint export uses PptxGenJS and creates an editable two-slide presentation.
-- Android parity for the template studio is not implemented yet. Long-content pagination and direct multi-page exports remain follow-up work.
+- Android parity for the template studio is not implemented yet. Long-content pagination and multi-page exports are now implemented in the Web preview/PDF and PowerPoint outputs.
 - Successful CI run: https://github.com/m79247713-max/DigiHub/actions/runs/47159304461
 - Verified commit: `e0331506d0cdaa27d5823078fac99018b14fc3bc`.
 - CI: Web TypeScript/production build SUCCESS; Android debug APK build SUCCESS; Supabase migrations and pgTAP tests SUCCESS.
 - Debug artifact: `DigiHub-debug-apk`, APK size 10,193,680 bytes, SHA-256 `dd16dbbff4340c52a63e90912e541566a976c9e87ab566d4c1711ef2a3d4f9a7`, expires 2026-12-17.
 - Google OAuth and cloud sync still require real-device acceptance testing; a successful APK build does not prove sign-in or runtime behavior.
+
+
+### Template pagination and final verification (2026-12-03)
+- Long educational content is wrapped and split into multiple content pages in both browser print/PDF and editable PowerPoint exports.
+- Latest successful CI run: https://github.com/m79247713-max/DigiHub/actions/runs/47160032357
+- Verified code commit: `fd43f9c23336f8d1c9056680f35d5eba164f20b9`.
+- CI: Web production build SUCCESS; Android debug build SUCCESS; Supabase migrations and pgTAP tests SUCCESS.
+- Latest `DigiHub-debug-apk` artifact: APK size 10,193,680 bytes, SHA-256 `2af117611647f128ec6abad858bab45a4464edcf962bda2171ca14b79503169f`, expires 2026-12-17.
+- Remaining acceptance work: install the debug APK on a real Android device; test app launch, Google OAuth browser callback/account display, and actual offline/cloud sync behavior. Template studio remains Web-only until Android parity is implemented.
