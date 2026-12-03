@@ -91,3 +91,17 @@
 - Android now supports account auth, encrypted token storage, initial cloud merge for tasks/calendar/study sessions, and queued deletion tombstones for tasks/calendar. Calendar event metadata is shared with the Web client.
 - Fixed two Kotlin compile errors (explicit returns in REST array readers), a database enum mismatch for session_kind, calendar/task record mixing, and made the legacy archive migration safe on clean local databases.
 - The CI result verifies compilation and schema tests only. No emulator, physical-device login, live cross-device synchronization, accessibility, or release-signing test has been performed.
+
+
+## Web educational template milestone (2026-12-03)
+- Added `apps/web/src/TemplateStudio.tsx` to the Web client.
+- The studio uses the existing DigiHub logo asset embedded in `apps/web/src/digihubLogo.ts`; it does not redesign the logo.
+- Light and dark themes share the same page structure. The preview contains a cover and an internal page.
+- Content can be loaded from local notes (`digihub.notes.v1`), the personal question bank (`digihub.personal-question-bank.v1`), and the mistake notebook (`digihub.mistakes.v1`), then edited before export.
+- PDF is produced through the browser print dialog ("Save as PDF"). PowerPoint export uses PptxGenJS and creates an editable two-slide presentation.
+- Android parity for the template studio is not implemented yet. Long-content pagination and direct multi-page exports remain follow-up work.
+- Successful CI run: https://github.com/m79247713-max/DigiHub/actions/runs/47159304461
+- Verified commit: `e0331506d0cdaa27d5823078fac99018b14fc3bc`.
+- CI: Web TypeScript/production build SUCCESS; Android debug APK build SUCCESS; Supabase migrations and pgTAP tests SUCCESS.
+- Debug artifact: `DigiHub-debug-apk`, APK size 10,193,680 bytes, SHA-256 `dd16dbbff4340c52a63e90912e541566a976c9e87ab566d4c1711ef2a3d4f9a7`, expires 2026-12-17.
+- Google OAuth and cloud sync still require real-device acceptance testing; a successful APK build does not prove sign-in or runtime behavior.

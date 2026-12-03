@@ -19,7 +19,8 @@
 - [x] Personal multiple-choice question bank on Android and Web.
 - [x] Timed personal practice exam with answer autosave, timer and local result history on Android and Web.
 - [x] JSON backup/restore on Android and Web, including practice exam state.
-- [x] Add Web educational template studio with matching light/dark page layouts, print-to-PDF flow and editable PowerPoint export; direct import from notes/question bank and Android parity remain open.
+- [x] Add Web educational template studio with matching light/dark page layouts, print-to-PDF flow, editable PowerPoint export, and direct import from local notes, personal question bank and mistake notebook.
+- [ ] Add Android parity for educational template preview/export.
 - [ ] Replace local prototype persistence with structured repositories and complete offline sync. Timestamp-based conflict resolution now exists for planner tasks/calendar events, but runtime tests and cross-device deletion tombstones remain.
 
 ## Backend and role-based workflows
