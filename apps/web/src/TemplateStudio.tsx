@@ -10,7 +10,7 @@ const palettes = {
 
 function paginateContent(raw: string, maxLines = 14, maxChars = 74): string[] {
   const lines: string[] = [];
-  for (const paragraph of raw.replace(/\\r/g, "").split("\\n")) {
+  for (const paragraph of raw.replace(/\r/g, "").split("\n")) {
     if (!paragraph.trim()) { lines.push(""); continue; }
     let rest = paragraph.trim();
     while (rest.length > maxChars) {
@@ -22,7 +22,7 @@ function paginateContent(raw: string, maxLines = 14, maxChars = 74): string[] {
     lines.push(rest);
   }
   const pages: string[] = [];
-  for (let i = 0; i < lines.length; i += maxLines) pages.push(lines.slice(i, i + maxLines).join("\\n"));
+  for (let i = 0; i < lines.length; i += maxLines) pages.push(lines.slice(i, i + maxLines).join("\n"));
   return pages.length ? pages : [""];
 }
 
