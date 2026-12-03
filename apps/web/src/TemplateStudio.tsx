@@ -75,7 +75,7 @@ export default function TemplateStudio() {
       const cover = pptx.addSlide();
       addFrame(cover, 1);
       cover.addText("عنوان درس / مجموعه", { x: 2.2, y: 2.0, w: 9.7, h: 0.35, fontFace: "Arial", fontSize: 16, bold: true, color: p.muted, align: "right", margin: 0, rtlMode: true });
-      cover.addText(title || "عنوان اصلی محتوا", { x: 2.0, y: 2.52, w: 9.9, h: 0.78, fontFace: "Arial", fontSize: 29, bold: true, color: p.ink, align: "right", valign: "mid", margin: 0, rtlMode: true });
+      cover.addText(title || "عنوان اصلی محتوا", { x: 2.0, y: 2.52, w: 9.9, h: 0.78, fontFace: "Arial", fontSize: 29, bold: true, color: p.ink, align: "right", valign: "middle", margin: 0, rtlMode: true });
       cover.addText("پایه تحصیلی: " + (grade || "____________") + "      درس: " + (subject || "____________"), { x: 2.0, y: 3.75, w: 9.9, h: 0.35, fontFace: "Arial", fontSize: 13, color: p.ink, align: "right", margin: 0, rtlMode: true });
       cover.addText("مبحث: " + (topic || "________________") + "      تهیه‌کننده: " + (author || "________________"), { x: 2.0, y: 4.28, w: 9.9, h: 0.35, fontFace: "Arial", fontSize: 13, color: p.ink, align: "right", margin: 0, rtlMode: true });
       cover.addShape(pptx.ShapeType.roundRect, { x: 2.0, y: 5.35, w: 9.9, h: 0.62, fill: { color: p.soft }, line: { color: p.border, width: 0.6 } });
