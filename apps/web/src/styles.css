@@ -301,3 +301,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
   .template-page { width:100% !important; height:100vh !important; aspect-ratio:auto !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; page-break-after:always !important; break-after:page !important; }
   .template-page:last-child { page-break-after:auto !important; break-after:auto !important; }
 }
+
+.template-source-row { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin-top:12px; }
+.template-source-row label { display:grid; gap:7px; min-width:220px; color:#c7cce0; font-size:13px; }
+.template-source-row select { width:100%; padding:10px 12px; border:1px solid #3b4265; border-radius:9px; color:#fff; background:#101426; font:inherit; }
+.template-source-row span { color:#a6abc6; font-size:12px; padding-bottom:10px; }
