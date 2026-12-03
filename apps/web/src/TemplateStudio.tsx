@@ -28,14 +28,13 @@ export default function TemplateStudio() {
       pptx.subject = "قالب منابع آموزشی";
       pptx.title = title || "قالب آموزشی DigiHub";
       pptx.company = "DigiHub";
-      pptx.lang = "fa-IR";
-      pptx.theme = { headFontFace: "Arial", bodyFontFace: "Arial", lang: "fa-IR" };
+      pptx.theme = { headFontFace: "Arial", bodyFontFace: "Arial" };
       const addFrame = (slide: ReturnType<typeof pptx.addSlide>, pageNo: number) => {
         slide.background = { color: p.page };
         slide.addShape(pptx.ShapeType.roundRect, { x: 0.18, y: 0.16, w: 12.97, h: 7.18, fill: { color: p.page }, line: { color: p.border, width: 1.4 } });
-        slide.addShape(pptx.ShapeType.roundRect, { x: 0.48, y: 0.34, w: 12.36, h: 0.92, fill: { color: p.panel }, line: { color: p.border, width: 0.8 }, shadow: { type: "outer", color: "000000", opacity: 0.12, blur: 2, angle: 45, distance: 1 } });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 0.48, y: 0.34, w: 12.36, h: 0.92, fill: { color: p.panel }, line: { color: p.border, width: 0.8 }, shadow: { type: "outer", color: "000000", opacity: 0.12, blur: 2, angle: 45, offset: 1 } });
         slide.addImage({ data: DIGIHUB_LOGO_DATA, x: 0.68, y: 0.45, w: 0.68, h: 0.68 });
-        slide.addText("مرکز منابع آموزشی", { x: 8.1, y: 0.48, w: 4.35, h: 0.38, fontFace: "Arial", fontSize: 20, bold: true, color: p.ink, align: "right", margin: 0, rtlMode: true, breakLine: false });
+        slide.addText("مرکز منابع آموزشی", { x: 8.1, y: 0.48, w: 4.35, h: 0.38, fontFace: "Arial", fontSize: 20, bold: true, color: p.ink, align: "right", margin: 0, rtlMode: true });
         slide.addText("DIGIHUB  |  LEARNING RESOURCES", { x: 8.1, y: 0.88, w: 4.35, h: 0.2, fontFace: "Arial", fontSize: 9, bold: true, color: p.muted, align: "right", margin: 0 });
         slide.addShape(pptx.ShapeType.roundRect, { x: 0.9, y: 1.55, w: 11.55, h: 5.25, fill: { color: p.panel }, line: { color: p.border, width: 1.1 } });
         slide.addShape(pptx.ShapeType.line, { x: 1.2, y: 6.95, w: 10.9, h: 0, line: { color: p.accent, transparency: 35, width: 1.2 } });
@@ -53,7 +52,7 @@ export default function TemplateStudio() {
       const body = pptx.addSlide();
       addFrame(body, 2);
       body.addText(topic || "عنوان بخش / مبحث", { x: 2.0, y: 1.86, w: 9.9, h: 0.42, fontFace: "Arial", fontSize: 19, bold: true, color: p.accent, align: "right", margin: 0, rtlMode: true });
-      body.addText(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.", { x: 1.55, y: 2.48, w: 10.55, h: 3.95, fontFace: "Arial", fontSize: 15, color: p.ink, align: "right", valign: "top", margin: 0.16, breakLine: false, rtlMode: true, paraSpaceAfterPt: 8 });
+      body.addText(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.", { x: 1.55, y: 2.48, w: 10.55, h: 3.95, fontFace: "Arial", fontSize: 15, color: p.ink, align: "right", valign: "top", margin: 0.16, breakLine: false, rtlMode: true, paraSpaceAfter: 8 });
       const safeName = (title || "DigiHub").replace(/[\\/:*?"<>|]/g, "-").slice(0, 50);
       await pptx.writeFile({ fileName: "DigiHub-" + (mode === "light" ? "Light" : "Dark") + "-" + safeName + ".pptx" });
       setMessage("فایل PowerPoint ساخته شد.");
