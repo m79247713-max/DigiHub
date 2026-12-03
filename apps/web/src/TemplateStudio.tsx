@@ -17,8 +17,39 @@ export default function TemplateStudio() {
   const [topic, setTopic] = useState("");
   const [author, setAuthor] = useState("");
   const [content, setContent] = useState("");
+  const [source, setSource] = useState("manual");
   const [message, setMessage] = useState("");
   const p = palettes[mode];
+
+  function loadSource(value: string) {
+    setSource(value);
+    if (value === "manual") return;
+    try {
+      if (value === "notes") {
+        const items = JSON.parse(localStorage.getItem("digihub.notes.v1") || "[]") as Array<{ title: string; subject: string; body: string }>;
+        setContent(items.map((item, index) => (index + 1) + ". " + item.title + (item.subject ? " — " + item.subject : "") + "\\n" + item.body).join("\\n\\n"));
+        setMessage(items.length ? items.length + " یادداشت بارگذاری شد؛ متن همچنان قابل ویرایش است." : "یادداشتی در این دستگاه پیدا نشد.");
+      } else if (value === "questions") {
+        const items = JSON.parse(localStorage.getItem("digihub.personal-question-bank.v1") || "[]") as Array<{ subject: string; grade: string; chapter: string; stem: string; options: string[]; correctIndex: number; explanation: string }>;
+        setContent(items.map((item, index) => {
+          const optionsText = (item.options || []).map((option, optionIndex) => (optionIndex + 1) + ") " + option).join("\\n");
+          return (index + 1) + ". " + item.stem + "\\n" + optionsText + "\\nپاسخ صحیح: گزینه " + ((item.correctIndex ?? 0) + 1) + (item.explanation ? "\\nتوضیح: " + item.explanation : "");
+        }).join("\\n\\n"));
+        if (items[0]) {
+          setSubject(items[0].subject || "");
+          setGrade(items[0].grade || "");
+          setTopic(items[0].chapter || "");
+        }
+        setMessage(items.length ? items.length + " سؤال از بانک شخصی بارگذاری شد؛ متن قابل ویرایش است." : "سؤالی در بانک شخصی پیدا نشد.");
+      } else if (value === "mistakes") {
+        const items = JSON.parse(localStorage.getItem("digihub.mistakes.v1") || "[]") as Array<{ question: string; answer: string; subject: string }>;
+        setContent(items.map((item, index) => (index + 1) + ". " + (item.subject ? item.subject + "\\n" : "") + "اشتباه: " + item.question + "\\nاصلاح: " + item.answer).join("\\n\\n"));
+        setMessage(items.length ? items.length + " مورد از دفتر اشتباهات بارگذاری شد." : "موردی در دفتر اشتباهات پیدا نشد.");
+      }
+    } catch {
+      setMessage("خواندن محتوای ذخیره‌شده ناموفق بود؛ داده‌های اصلی تغییر نکردند.");
+    }
+  }
 
   async function exportPowerPoint() {
     try {
@@ -80,6 +111,7 @@ export default function TemplateStudio() {
       <label>مبحث<input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="نام فصل یا مبحث" /></label>
       <label>تهیه‌کننده<input value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="نام تهیه‌کننده (اختیاری)" /></label>
     </div>
+    <div className="template-source-row"><label>بارگذاری محتوا از<select value={source} onChange={(e) => loadSource(e.target.value)}><option value="manual">ورود دستی</option><option value="notes">یادداشت‌های من</option><option value="questions">بانک سؤال شخصی</option><option value="mistakes">دفتر اشتباهات</option></select></label><span>محتوا پس از بارگذاری قابل ویرایش است.</span></div>
     <label className="template-content-label">محتوای صفحه داخلی<textarea rows={5} value={content} onChange={(e) => setContent(e.target.value)} placeholder="متن جزوه، سؤال‌ها یا توضیحات را اینجا وارد کن..." /></label>
     <div className="template-actions">
       <button type="button" onClick={() => window.print()}>چاپ / ذخیره PDF</button>
