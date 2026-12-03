@@ -20,7 +20,7 @@ DigiHub is a student-centered learning super-app. This repository is a clean reb
 
 ## Current implementation snapshot
 
-The current clients include planner tasks, a Jalali/Gregorian calendar, study timer and session history, analytics, notes/revision tools, a personal question bank, practice exams and backup/restore. The web client additionally includes account/profile, notifications, library, competitions, teacher submission, admin review/users/audit, and manual support workflows.
+The current clients include planner tasks, a Jalali/Gregorian calendar, study timer and session history, analytics, notes/revision tools, a personal question bank, practice exams and backup/restore. The web client also includes a reusable educational template studio with matching light/dark layouts, print-to-PDF output and editable two-slide PowerPoint export. The web client additionally includes account/profile, notifications, library, competitions, teacher submission, admin review/users/audit, and manual support workflows.
 
 Cloud synchronization currently covers planner tasks, calendar events and study sessions. Planner tasks and calendar events use `updated_at` timestamp arbitration on Android and Web; study sessions are deduplicated by ID. This is a limited last-write-wins merge, not full conflict resolution. Deletions are queued locally and retried, but server-side deletion tombstones are not implemented yet, so stale offline devices can still resurrect deleted entries. Other local-first modules must not be assumed to sync across devices. CI covers Android compilation, Web production build and Supabase migrations/pgTAP; physical-device and cross-device acceptance tests remain required.
 
