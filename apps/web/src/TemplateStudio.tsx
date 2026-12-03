@@ -8,6 +8,24 @@ const palettes = {
   dark: { page: "080F24", panel: "111D38", ink: "F3F7FF", muted: "A9B9D6", accent: "38BDF8", accent2: "8B5CF6", border: "29446C", soft: "17294B" },
 };
 
+function paginateContent(raw: string, maxLines = 14, maxChars = 74): string[] {
+  const lines: string[] = [];
+  for (const paragraph of raw.replace(/\\r/g, "").split("\\n")) {
+    if (!paragraph.trim()) { lines.push(""); continue; }
+    let rest = paragraph.trim();
+    while (rest.length > maxChars) {
+      let cut = rest.lastIndexOf(" ", maxChars);
+      if (cut < Math.floor(maxChars * 0.55)) cut = maxChars;
+      lines.push(rest.slice(0, cut).trimEnd());
+      rest = rest.slice(cut).trimStart();
+    }
+    lines.push(rest);
+  }
+  const pages: string[] = [];
+  for (let i = 0; i < lines.length; i += maxLines) pages.push(lines.slice(i, i + maxLines).join("\\n"));
+  return pages.length ? pages : [""];
+}
+
 export default function TemplateStudio() {
   const [mode, setMode] = useState<ThemeMode>("light");
   const [kind, setKind] = useState("جزوه");
@@ -80,10 +98,13 @@ export default function TemplateStudio() {
       cover.addText("مبحث: " + (topic || "________________") + "      تهیه‌کننده: " + (author || "________________"), { x: 2.0, y: 4.28, w: 9.9, h: 0.35, fontFace: "Arial", fontSize: 13, color: p.ink, align: "right", margin: 0, rtlMode: true });
       cover.addShape(pptx.ShapeType.roundRect, { x: 2.0, y: 5.35, w: 9.9, h: 0.62, fill: { color: p.soft }, line: { color: p.border, width: 0.6 } });
       cover.addText(kind + "  •  بانک تست  •  آزمون  •  درس‌نامه", { x: 2.2, y: 5.52, w: 9.5, h: 0.24, fontFace: "Arial", fontSize: 12, color: p.muted, align: "right", margin: 0, rtlMode: true });
-      const body = pptx.addSlide();
-      addFrame(body, 2);
-      body.addText(topic || "عنوان بخش / مبحث", { x: 2.0, y: 1.86, w: 9.9, h: 0.42, fontFace: "Arial", fontSize: 19, bold: true, color: p.accent, align: "right", margin: 0, rtlMode: true });
-      body.addText(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.", { x: 1.55, y: 2.48, w: 10.55, h: 3.95, fontFace: "Arial", fontSize: 15, color: p.ink, align: "right", valign: "top", margin: 0.16, breakLine: false, rtlMode: true, paraSpaceAfter: 8 });
+      const contentPages = paginateContent(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.");
+      contentPages.forEach((pageText, index) => {
+        const body = pptx.addSlide();
+        addFrame(body, index + 2);
+        body.addText(topic || "عنوان بخش / مبحث", { x: 2.0, y: 1.86, w: 9.9, h: 0.42, fontFace: "Arial", fontSize: 19, bold: true, color: p.accent, align: "right", margin: 0, rtlMode: true });
+        body.addText(pageText, { x: 1.55, y: 2.48, w: 10.55, h: 3.95, fontFace: "Arial", fontSize: 15, color: p.ink, align: "right", valign: "top", margin: 0.16, rtlMode: true, paraSpaceAfter: 8 });
+      });
       const safeName = (title || "DigiHub").replace(/[\\/:*?"<>|]/g, "-").slice(0, 50);
       await pptx.writeFile({ fileName: "DigiHub-" + (mode === "light" ? "Light" : "Dark") + "-" + safeName + ".pptx" });
       setMessage("فایل PowerPoint ساخته شد.");
@@ -124,11 +145,13 @@ export default function TemplateStudio() {
         <main><p className="template-kicker">عنوان درس / مجموعه</p><h3>{title || "عنوان اصلی محتوا"}</h3><div className="template-meta"><span>پایه تحصیلی: {grade || "____________"}</span><span>درس: {subject || "____________"}</span><span>مبحث: {topic || "____________"}</span><span>تهیه‌کننده: {author || "________________"}</span></div><p className="template-kind">{kind}  •  بانک تست  •  آزمون  •  درس‌نامه</p></main>
         <footer><span>DigiHub • قابل ویرایش و تکثیر</span><span>PAGE / 01</span></footer>
       </article>
-      <article className="template-page template-content-page">
-        <header><img src={DIGIHUB_LOGO_DATA} alt="نشان DigiHub" /><div><strong>مرکز منابع آموزشی</strong><small>DIGIHUB | LEARNING RESOURCES</small></div></header>
-        <main><h3>{topic || "عنوان بخش / مبحث"}</h3><div className="template-writing-area">{content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید."}</div></main>
-        <footer><span>DigiHub • قابل ویرایش و تکثیر</span><span>PAGE / 02</span></footer>
-      </article>
+      {paginateContent(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.").map((pageText, index) =>
+        <article className="template-page template-content-page" key={"content-page-" + index}>
+          <header><img src={DIGIHUB_LOGO_DATA} alt="نشان DigiHub" /><div><strong>مرکز منابع آموزشی</strong><small>DIGIHUB | LEARNING RESOURCES</small></div></header>
+          <main><h3>{topic || "عنوان بخش / مبحث"}</h3><div className="template-writing-area">{pageText}</div></main>
+          <footer><span>DigiHub • قابل ویرایش و تکثیر</span><span>PAGE / {String(index + 2).padStart(2, "0")}</span></footer>
+        </article>
+      )}
     </div>
     <p className="study-tools-footnote">برای PDF، گزینهٔ «ذخیره به‌صورت PDF» را در پنجرهٔ چاپ مرورگر انتخاب کن. خروجی PowerPoint شامل جلد و صفحهٔ داخلی قابل ویرایش است.</p>
   </section>;
