@@ -29,7 +29,7 @@ function paginateContent(raw: string, maxLines = 14, maxChars = 74): string[] {
 export default function TemplateStudio() {
   const [mode, setMode] = useState<ThemeMode>("light");
   const [kind, setKind] = useState("جزوه");
-  const [title, setTitle] = useState("عنوان اصلی محتوا");
+  const [title, setTitle] = useState("");
   const [grade, setGrade] = useState("");
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -45,14 +45,14 @@ export default function TemplateStudio() {
     try {
       if (value === "notes") {
         const items = JSON.parse(localStorage.getItem("digihub.notes.v1") || "[]") as Array<{ title: string; subject: string; body: string }>;
-        setContent(items.map((item, index) => (index + 1) + ". " + item.title + (item.subject ? " — " + item.subject : "") + "\\n" + item.body).join("\\n\\n"));
+        setContent(items.map((item, index) => (index + 1) + ". " + item.title + (item.subject ? " — " + item.subject : "") + "\n" + item.body).join("\n\n"));
         setMessage(items.length ? items.length + " یادداشت بارگذاری شد؛ متن همچنان قابل ویرایش است." : "یادداشتی در این دستگاه پیدا نشد.");
       } else if (value === "questions") {
         const items = JSON.parse(localStorage.getItem("digihub.personal-question-bank.v1") || "[]") as Array<{ subject: string; grade: string; chapter: string; stem: string; options: string[]; correctIndex: number; explanation: string }>;
         setContent(items.map((item, index) => {
-          const optionsText = (item.options || []).map((option, optionIndex) => (optionIndex + 1) + ") " + option).join("\\n");
-          return (index + 1) + ". " + item.stem + "\\n" + optionsText + "\\nپاسخ صحیح: گزینه " + ((item.correctIndex ?? 0) + 1) + (item.explanation ? "\\nتوضیح: " + item.explanation : "");
-        }).join("\\n\\n"));
+          const optionsText = (item.options || []).map((option, optionIndex) => (optionIndex + 1) + ") " + option).join("\n");
+          return (index + 1) + ". " + item.stem + "\n" + optionsText + "\nپاسخ صحیح: گزینه " + ((item.correctIndex ?? 0) + 1) + (item.explanation ? "\nتوضیح: " + item.explanation : "");
+        }).join("\n\n"));
         if (items[0]) {
           setSubject(items[0].subject || "");
           setGrade(items[0].grade || "");
@@ -61,7 +61,7 @@ export default function TemplateStudio() {
         setMessage(items.length ? items.length + " سؤال از بانک شخصی بارگذاری شد؛ متن قابل ویرایش است." : "سؤالی در بانک شخصی پیدا نشد.");
       } else if (value === "mistakes") {
         const items = JSON.parse(localStorage.getItem("digihub.mistakes.v1") || "[]") as Array<{ question: string; answer: string; subject: string }>;
-        setContent(items.map((item, index) => (index + 1) + ". " + (item.subject ? item.subject + "\\n" : "") + "اشتباه: " + item.question + "\\nاصلاح: " + item.answer).join("\\n\\n"));
+        setContent(items.map((item, index) => (index + 1) + ". " + (item.subject ? item.subject + "\n" : "") + "اشتباه: " + item.question + "\nاصلاح: " + item.answer).join("\n\n"));
         setMessage(items.length ? items.length + " مورد از دفتر اشتباهات بارگذاری شد." : "موردی در دفتر اشتباهات پیدا نشد.");
       }
     } catch {
@@ -93,12 +93,12 @@ export default function TemplateStudio() {
       const cover = pptx.addSlide();
       addFrame(cover, 1);
       cover.addText("عنوان درس / مجموعه", { x: 2.2, y: 2.0, w: 9.7, h: 0.35, fontFace: "Arial", fontSize: 16, bold: true, color: p.muted, align: "right", margin: 0, rtlMode: true });
-      cover.addText(title || "عنوان اصلی محتوا", { x: 2.0, y: 2.52, w: 9.9, h: 0.78, fontFace: "Arial", fontSize: 29, bold: true, color: p.ink, align: "right", valign: "middle", margin: 0, rtlMode: true });
+      cover.addText(title || "", { x: 2.0, y: 2.52, w: 9.9, h: 0.78, fontFace: "Arial", fontSize: 29, bold: true, color: p.ink, align: "right", valign: "middle", margin: 0, rtlMode: true });
       cover.addText("پایه تحصیلی: " + (grade || "____________") + "      درس: " + (subject || "____________"), { x: 2.0, y: 3.75, w: 9.9, h: 0.35, fontFace: "Arial", fontSize: 13, color: p.ink, align: "right", margin: 0, rtlMode: true });
       cover.addText("مبحث: " + (topic || "________________") + "      تهیه‌کننده: " + (author || "________________"), { x: 2.0, y: 4.28, w: 9.9, h: 0.35, fontFace: "Arial", fontSize: 13, color: p.ink, align: "right", margin: 0, rtlMode: true });
       cover.addShape(pptx.ShapeType.roundRect, { x: 2.0, y: 5.35, w: 9.9, h: 0.62, fill: { color: p.soft }, line: { color: p.border, width: 0.6 } });
-      cover.addText(kind + "  •  بانک تست  •  آزمون  •  درس‌نامه", { x: 2.2, y: 5.52, w: 9.5, h: 0.24, fontFace: "Arial", fontSize: 12, color: p.muted, align: "right", margin: 0, rtlMode: true });
-      const contentPages = paginateContent(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.");
+      cover.addText(kind, { x: 2.2, y: 5.52, w: 9.5, h: 0.24, fontFace: "Arial", fontSize: 12, color: p.muted, align: "right", margin: 0, rtlMode: true });
+      const contentPages = paginateContent(content);
       contentPages.forEach((pageText, index) => {
         const body = pptx.addSlide();
         addFrame(body, index + 2);
@@ -142,10 +142,10 @@ export default function TemplateStudio() {
     <div id="template-print-area" className="template-preview">
       <article className="template-page template-cover">
         <header><img src={DIGIHUB_LOGO_DATA} alt="نشان DigiHub" /><div><strong>مرکز منابع آموزشی</strong><small>DIGIHUB | LEARNING RESOURCES</small></div></header>
-        <main><p className="template-kicker">عنوان درس / مجموعه</p><h3>{title || "عنوان اصلی محتوا"}</h3><div className="template-meta"><span>پایه تحصیلی: {grade || "____________"}</span><span>درس: {subject || "____________"}</span><span>مبحث: {topic || "____________"}</span><span>تهیه‌کننده: {author || "________________"}</span></div><p className="template-kind">{kind}  •  بانک تست  •  آزمون  •  درس‌نامه</p></main>
+        <main><p className="template-kicker">عنوان درس / مجموعه</p><h3>{title || ""}</h3><div className="template-meta"><span>پایه تحصیلی: {grade || "____________"}</span><span>درس: {subject || "____________"}</span><span>مبحث: {topic || "____________"}</span><span>تهیه‌کننده: {author || "________________"}</span></div><p className="template-kind">{kind}</p></main>
         <footer><span>DigiHub • قابل ویرایش و تکثیر</span><span>PAGE / 01</span></footer>
       </article>
-      {paginateContent(content || "متن درس‌نامه، پرسش‌ها، نکته‌ها و توضیحات خود را در این قسمت وارد کنید.").map((pageText, index) =>
+      {paginateContent(content).map((pageText, index) =>
         <article className="template-page template-content-page" key={"content-page-" + index}>
           <header><img src={DIGIHUB_LOGO_DATA} alt="نشان DigiHub" /><div><strong>مرکز منابع آموزشی</strong><small>DIGIHUB | LEARNING RESOURCES</small></div></header>
           <main><h3>{topic || "عنوان بخش / مبحث"}</h3><div className="template-writing-area">{pageText}</div></main>
