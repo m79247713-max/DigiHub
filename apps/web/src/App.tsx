@@ -4,23 +4,21 @@ import StudyTools from "./StudyTools";
 import AccountPanel from "./AccountPanel";
 import QuestionBank from "./QuestionBank";
 import BackupPanel from "./BackupPanel";
-import AdminReviewPanel from "./AdminReviewPanel";
 import SupportPanel from "./SupportPanel";
-import AdminSupportPanel from "./AdminSupportPanel";
 import TeacherPanel from "./TeacherPanel";
-import AdminUsersPanel from "./AdminUsersPanel";
 import PracticeExam from "./PracticeExam";
 import AnalyticsPanel from "./AnalyticsPanel";
 import ProfilePanel from "./ProfilePanel";
-import AdminAuditPanel from "./AdminAuditPanel";
 import NotificationPanel from "./NotificationPanel";
 import LibraryPanel from "./LibraryPanel";
 import CompetitionPanel from "./CompetitionPanel";
 import TemplateStudio from "./TemplateStudio";
+import AdminWorkspace from "./AdminWorkspace";
 
 type Task = { id: string; title: string; done: boolean; updatedAt?: string };
 type StudySession = { id: string; subject: string; seconds: number; endedAt: string };
 type CalendarEvent = { id: string; title: string; date: string; updatedAt?: string };
+type AppRole = "student" | "teacher" | "counselor" | "parent" | "admin";
 const EVENTS_KEY = "digihub.calendar.events.v1";
 const persianParts = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", { year: "numeric", month: "numeric", day: "numeric" });
 function persianDay(date: Date) {
@@ -103,15 +101,33 @@ export default function App() {
   const [cloudReady, setCloudReady] = useState(false);
   const [cloudMessage, setCloudMessage] = useState("داده‌ها روی این دستگاه ذخیره می‌شوند.");
   const [visibleMonth, setVisibleMonth] = useState(() => persianMonthStart(new Date()));
+  const [userRoles, setUserRoles] = useState<AppRole[]>([]);
+  const [roleReady, setRoleReady] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
   useEffect(() => {
     let active = true;
+    let requestVersion = 0;
     const loadCloud = async (userId: string | null) => {
+      const requestId = ++requestVersion;
       setCloudReady(false);
+      setUserRoles([]);
+      setRoleReady(false);
+      setAdminMode(false);
       setCloudUserId(userId);
       if (!userId) {
+        setRoleReady(true);
         setCloudMessage("برای همگام‌سازی بین دستگاه‌ها وارد حساب شوید.");
         return;
       }
+      const roleResult = await supabase.from("user_roles").select("role").eq("user_id", userId);
+      if (!active || requestId !== requestVersion) return;
+      if (roleResult.error) {
+        setUserRoles([]);
+        setCloudMessage("نقش‌های حساب دریافت نشد؛ دسترسی مدیریتی غیرفعال است.");
+      } else {
+        setUserRoles((roleResult.data ?? []).map((row) => row.role as AppRole));
+      }
+      setRoleReady(true);
       const pendingDeletes = readJson<string[]>(DELETED_PLANNER_KEY, []);
       const deletedIds = new Set(pendingDeletes);
       let deletePending = false;
@@ -121,6 +137,7 @@ export default function App() {
           .delete()
           .in("id", pendingDeletes)
           .eq("owner_id", userId);
+        if (!active || requestId !== requestVersion) return;
         if (!deleteError) localStorage.setItem(DELETED_PLANNER_KEY, "[]");
         else deletePending = true;
       }
@@ -128,7 +145,7 @@ export default function App() {
         supabase.from("planner_entries").select("id,title,details,completed_at,starts_at,updated_at").eq("owner_id", userId),
         supabase.from("study_sessions").select("id,subject,duration_seconds,ended_at").eq("owner_id", userId).order("ended_at", { ascending: false }).limit(100),
       ]);
-      if (!active) return;
+      if (!active || requestId !== requestVersion) return;
       if (plannerResult.error || sessionResult.error) {
         setCloudMessage("دریافت اطلاعات ابری ناموفق بود؛ داده‌های محلی حفظ شدند.");
         return;
@@ -154,11 +171,11 @@ export default function App() {
         ? "اطلاعات دریافت شد؛ حذف برخی موارد در صف همگام‌سازی باقی مانده است."
         : "همگام‌سازی ابری فعال است.");
     };
-    supabase.auth.getSession().then(({ data }) => loadCloud(data.session?.user.id ?? null));
+    supabase.auth.getSession().then(({ data }) => { if (active) void loadCloud(data.session?.user.id ?? null); });
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       void loadCloud(session?.user.id ?? null);
     });
-    return () => { active = false; authListener.subscription.unsubscribe(); };
+    return () => { active = false; requestVersion += 1; authListener.subscription.unsubscribe(); };
   }, []);
 
   useEffect(() => {
@@ -263,6 +280,9 @@ export default function App() {
     setElapsed(0);
   }
 
+  const isAdmin = roleReady && userRoles.includes("admin");
+  if (adminMode && isAdmin) return <AdminWorkspace onExit={() => setAdminMode(false)} />;
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -270,7 +290,9 @@ export default function App() {
         <span className="version">نسخه ۱.۰.۰</span>
       </header>
       <nav className="module-nav" aria-label="بخش‌های دیجی‌هاب">
-        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#analytics">گزارش</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#profile">پروفایل</a><a href="#notifications">اعلان‌ها</a><a href="#library">کتابخانه</a><a href="#templates">قالب آموزشی</a><a href="#competitions">رقابت‌ها</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#admin">مدیریت</a><a href="#support">پشتیبانی</a><a href="#admin-support">پاسخ‌گویی</a><a href="#teacher">معلم</a><a href="#admin-users">کاربران</a><a href="#admin-audit">حسابرسی</a>
+        <a href="#calendar">تقویم</a><a href="#study">میز مطالعه</a><a href="#analytics">گزارش</a><a href="#planner">برنامه‌ریز</a><a href="#account">حساب</a><a href="#profile">پروفایل</a><a href="#notifications">اعلان‌ها</a><a href="#library">کتابخانه</a><a href="#templates">قالب آموزشی</a><a href="#competitions">رقابت‌ها</a><a href="#notes">یادداشت و مرور</a><a href="#questions">بانک سؤال</a><a href="#practice-exam">آزمون</a><a href="#backup">پشتیبان</a><a href="#support">پشتیبانی</a>
+        {userRoles.includes("teacher") && <a href="#teacher">پنل معلم</a>}
+        {roleReady && userRoles.includes("admin") && <button type="button" className="workspace-switch" onClick={() => setAdminMode(true)}>ورود به مدیریت</button>}
       </nav>
       <section className="welcome">
         <p className="eyebrow">فضای دانش‌آموزی</p>
@@ -367,12 +389,8 @@ export default function App() {
       <PracticeExam />
       <AnalyticsPanel />
       <BackupPanel />
-      <AdminReviewPanel />
       <SupportPanel />
-      <AdminSupportPanel />
-      <TeacherPanel />
-      <AdminUsersPanel />
-      <AdminAuditPanel />
+      {userRoles.includes("teacher") && <TeacherPanel />}
       <footer>اطلاعات برنامه‌ریز و جلسات مطالعه برای کاربران واردشده با Supabase همگام می‌شود؛ سایر بخش‌ها طبق وضعیت اتصال خود عمل می‌کنند. زمان‌سنج در پس‌زمینه و پس از بسته‌شدن صفحه تضمین نمی‌شود.</footer>
     </main>
   );
