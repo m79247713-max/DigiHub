@@ -5,17 +5,17 @@ select plan(6);
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password,
   email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at
-) values (
-  '94000000-0000-0000-0000-000000000001',
-  '94000000-0000-0000-0000-000000000001',
-  'authenticated', 'authenticated', 'attempt-security-student@example.test', '',
-  now(), '{}'::jsonb, '{}'::jsonb, now(), now()
-);
+) values
+  ('00000000-0000-0000-0000-000000000000', '94000000-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'attempt-security-student@example.test', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '94000000-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'attempt-security-teacher@example.test', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now());
+
+insert into public.user_roles (user_id, role)
+values ('94000000-0000-0000-0000-000000000002', 'teacher');
 
 insert into public.questions (id, author_id, subject, grade, chapter, stem, publication_state)
 values (
   '94000000-0000-0000-0000-000000000011',
-  '94000000-0000-0000-0000-000000000001',
+  '94000000-0000-0000-0000-000000000002',
   'علوم', 9, 'فصل ۱', '{"text":"Attempt security question"}'::jsonb, 'approved'
 );
 
@@ -25,7 +25,7 @@ values ('94000000-0000-0000-0000-000000000011', '{"correct":"A"}'::jsonb);
 insert into public.exams (id, author_id, title, state, opens_at, closes_at, duration_seconds)
 values (
   '94000000-0000-0000-0000-000000000021',
-  '94000000-0000-0000-0000-000000000001',
+  '94000000-0000-0000-0000-000000000002',
   'Attempt security exam', 'published', now() - interval '1 minute', now() + interval '1 hour', 1800
 );
 
