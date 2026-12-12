@@ -70,6 +70,7 @@ for each row execute function public.guard_exam_state_transition();
 create or replace function public.guard_published_exam_question_write()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 declare
@@ -104,6 +105,7 @@ for each row execute function public.guard_published_exam_question_write();
 create or replace function public.guard_published_exam_answer_key_write()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 declare
@@ -143,3 +145,7 @@ comment on function public.guard_published_exam_question_write() is
   'Prevents changing exam-question membership after publication.';
 comment on function public.guard_published_exam_answer_key_write() is
   'Prevents changing answer keys used by published or closed exams.';
+
+revoke all on function public.guard_exam_state_transition() from public, anon, authenticated;
+revoke all on function public.guard_published_exam_question_write() from public, anon, authenticated;
+revoke all on function public.guard_published_exam_answer_key_write() from public, anon, authenticated;
