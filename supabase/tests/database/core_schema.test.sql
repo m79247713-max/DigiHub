@@ -1,6 +1,6 @@
 begin;
 
-select plan(59);
+select plan(63);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,24 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_question_write()'::regprocedure),
+  'exam-question integrity trigger uses a privileged database check'
+);
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_answer_key_write()'::regprocedure),
+  'answer-key integrity trigger checks across row-security boundaries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.guard_published_exam_question_write()', 'EXECUTE'),
+  'authenticated clients cannot execute the exam-question trigger function'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.guard_published_exam_answer_key_write()', 'EXECUTE'),
+  'authenticated clients cannot execute the answer-key trigger function'
+);
+
 
 select ok(
   exists (select 1 from pg_policy
