@@ -1,6 +1,6 @@
 begin;
 
-select plan(63);
+select plan(64);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,15 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_question_content()'::regprocedure)
+    and exists (select 1 from pg_trigger
+      where tgname = 'guard_published_exam_question_content_trigger'
+        and tgrelid = 'public.questions'::regclass and not tgisinternal),
+  'question content used by published exams is protected by a privileged trigger'
+);
+
 
 select ok(
   (select prosecdef from pg_proc where oid = 'public.guard_published_exam_question_write()'::regprocedure),
