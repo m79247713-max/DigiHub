@@ -492,3 +492,13 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .admin-review-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:14px;border-radius:10px;background:#eef2f7;color:#17263d;font:13px/1.8 ui-monospace,monospace}
 .admin-review-decision{display:grid;gap:10px;margin-top:16px}
 .admin-review-decision textarea{width:100%;resize:vertical}
+
+
+.admin-review-filters input,.admin-review-filters select,.admin-review-decision textarea{color:#17263d;background:#fff}
+.admin-module-page .admin-review-filters input,.admin-module-page .admin-review-filters select,.admin-module-page .admin-review-decision textarea{color:#17263d;background:#fff;border-color:#cbd6e3}
+.admin-module-page .admin-review-tabs button{color:#263b55;background:#f8fafc;border-color:#cbd6e3}
+.admin-module-page .admin-review-tabs button.active{color:#fff;background:#17385e;border-color:#17385e}
+.admin-module-page .admin-review-detail{color:#17263d;background:#f8fafc;border-color:#cbd6e3}
+.admin-module-page .admin-review-detail h3,.admin-module-page .admin-review-detail p,.admin-module-page .admin-review-decision label{color:#17263d}
+.support-status-filter{display:grid;gap:6px;margin:8px 0 12px;color:#a8bdd5;font-size:12px}
+.support-status-filter select{min-height:38px;padding:8px;border:1px solid #304967;border-radius:9px;color:#f2f6ff;background:#09182b;font:inherit}
