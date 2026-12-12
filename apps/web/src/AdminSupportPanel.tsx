@@ -79,12 +79,22 @@ export default function AdminSupportPanel() {
     {!supabase ? <p className="empty">اتصال Supabase هنوز پیکربندی نشده است.</p> :
       !userId ? <p className="empty">برای دسترسی به صف پشتیبانی وارد حساب مدیر شو.</p> :
       !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
+      <label className="support-status-filter">فیلتر وضعیت تیکت
+        <select value={statusFilter} onChange={(event) => {
+          const next = event.target.value;
+          setStatusFilter(next);
+          const matches = tickets.filter((ticket) => next === "all" || ticket.status === next);
+          if (!matches.some((ticket) => ticket.id === selected)) setSelected(matches[0]?.id ?? "");
+        }}>
+          <option value="all">همه وضعیت‌ها</option><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر پاسخ کاربر</option><option value="resolved">حل‌شده</option><option value="closed">بسته‌شده</option>
+        </select>
+      </label>
       <div className="support-layout">
         <div className="support-ticket-list">{visibleTickets.map((ticket) =>
           <button type="button" className={selected === ticket.id ? "support-ticket selected" : "support-ticket"} key={ticket.id} onClick={() => setSelected(ticket.id)}>
             <strong>{ticket.subject}</strong><span>{ticket.status} · {new Date(ticket.created_at).toLocaleDateString("fa-IR")}</span>
           </button>
-        )}</div>
+        )}{visibleTickets.length === 0 && <p className="empty">تیکتی با این وضعیت پیدا نشد.</p>}</div>
         <div className="support-thread">
           {tickets.find((ticket) => ticket.id === selected) ? <>
             <h3>{tickets.find((ticket) => ticket.id === selected)?.subject}</h3>
