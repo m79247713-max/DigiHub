@@ -47,7 +47,7 @@ Before the first public deployment:
 2. In **Settings → Secrets and variables → Actions**, add:
    - `VITE_SUPABASE_URL`: the Supabase project URL.
    - `VITE_SUPABASE_ANON_KEY`: the public anon/publishable key. Never use a service-role key.
-3. Merge the reviewed changes to `main`. The deployment job is deliberately gated to a manual `workflow_dispatch` run on `main`; pull requests and ordinary pushes build and validate the site but do not publish it.
+3. Merge the reviewed changes to `main`. After the production database migrations have been applied and verified separately, manually run **DigiHub CI** from GitHub Actions using **Run workflow** on `main`. The deploy job also waits for the web build and local database tests. Pull requests and ordinary pushes do not publish.
 4. The expected project-site URL is `https://m79247713-max.github.io/DigiHub/`, subject to GitHub Pages being enabled for this repository.
 5. After the first deployment, add the exact public site URL (and any required auth callback/return paths) to Supabase **Authentication → URL Configuration → Redirect URLs**. Keep the Supabase OAuth provider callback endpoint registered with Google; do not replace it with the Pages URL.
 6. Verify email and Google sign-in from a second device and a private browser session.
