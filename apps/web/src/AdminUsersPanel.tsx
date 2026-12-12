@@ -18,6 +18,8 @@ export default function AdminUsersPanel() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [gradeFilter, setGradeFilter] = useState("all");
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -35,13 +37,14 @@ export default function AdminUsersPanel() {
       if (!role.data) { setAllowed(false); setProfiles([]); setRoles([]); return; }
       setAllowed(true);
       const [profileResult, roleResult, submissionResult] = await Promise.all([
-        supabase!.from("profiles").select("id,display_name,grade,created_at").order("created_at", { ascending: false }).limit(100),
+        supabase!.from("profiles").select("id,display_name,grade,created_at").order("created_at", { ascending: false }).range(0, 99),
         supabase!.from("user_roles").select("user_id,role"),
         supabase!.from("teacher_submissions").select("author_id,review_status"),
       ]);
       if (cancelled) return;
       if (profileResult.error || roleResult.error || submissionResult.error) { setMessage(profileResult.error?.message || roleResult.error?.message || submissionResult.error?.message || "خطا در دریافت کاربران"); return; }
       setProfiles(profileResult.data ?? []);
+      setHasMore((profileResult.data ?? []).length === 100);
       setRoles((roleResult.data ?? []) as RoleRow[]);
       const counts: Record<string, SubmissionCounts> = {};
       for (const row of submissionResult.data ?? []) {
@@ -62,6 +65,16 @@ export default function AdminUsersPanel() {
     const matchesSearch = !search.trim() || [profile.display_name, profile.id].join(" ").toLocaleLowerCase("fa").includes(search.trim().toLocaleLowerCase("fa"));
     return matchesSearch && (roleFilter === "all" || userRoles.includes(roleFilter as AppRole)) && (gradeFilter === "all" || String(profile.grade ?? "") === gradeFilter);
   });
+
+  async function loadMoreUsers() {
+    if (!supabase || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    const from = profiles.length;
+    const { data, error } = await supabase.from("profiles").select("id,display_name,grade,created_at").order("created_at", { ascending: false }).range(from, from + 99);
+    if (error) setMessage(error.message);
+    else { setProfiles((current) => [...current, ...(data ?? []).filter((item) => !current.some((existing) => existing.id === item.id))]); setHasMore((data ?? []).length === 100); }
+    setLoadingMore(false);
+  }
 
   async function changeRole(targetId: string, grant: boolean) {
     if (!supabase) return;
@@ -100,6 +113,7 @@ export default function AdminUsersPanel() {
         </article>;
       })}</div>
       {visibleProfiles.length === 0 && <p className="empty">کاربری با این فیلترها پیدا نشد.</p>}
+      {hasMore && <button type="button" className="admin-load-more" onClick={() => void loadMoreUsers()} disabled={loadingMore}>{loadingMore ? "در حال دریافت…" : "بارگذاری ۱۰۰ کاربر بعدی"}</button>}
       </>
     }
     {message && <p className="account-message" role="status">{message}</p>}
