@@ -197,12 +197,12 @@ select ok(
 );
 select ok(
   not exists (select 1 from pg_policy
-    where polrelid = 'public.exam_attempts'::regclass and cmd = 'w'),
+    where polrelid = 'public.exam_attempts'::regclass and polcmd = 'w'),
   'students cannot directly update exam attempt scores or status'
 );
 select ok(
   not exists (select 1 from pg_policy
-    where polrelid = 'public.exam_attempts'::regclass and cmd = 'd'),
+    where polrelid = 'public.exam_attempts'::regclass and polcmd = 'd'),
   'students cannot delete exam attempt records'
 );
 select ok(
