@@ -44,7 +44,7 @@ The Vite production build is configured for the repository site path `/DigiHub/`
 Before the first public deployment:
 
 1. In GitHub repository **Settings → Pages**, select **GitHub Actions** as the build and deployment source.
-2. In **Settings → Secrets and variables → Actions**, add:
+2. The current web client already has the existing Supabase project URL and its public publishable key as browser-safe fallbacks. If you want to override them for deployment, add these repository Actions secrets:
    - `VITE_SUPABASE_URL`: the Supabase project URL.
    - `VITE_SUPABASE_ANON_KEY`: the public anon/publishable key. Never use a service-role key.
 3. Merge the reviewed changes to `main`. After the production database migrations have been applied and verified separately, manually run **DigiHub CI** from GitHub Actions using **Run workflow** on `main`. The deploy job also waits for the web build and local database tests. Pull requests and ordinary pushes do not publish.
