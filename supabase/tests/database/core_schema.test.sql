@@ -1,6 +1,6 @@
 begin;
 
-select plan(42);
+select plan(46);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,26 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select has_table('public', 'question_explanations', 'answer explanations are stored separately');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.question_explanations'::regclass),
+  'answer explanations have row-level security enabled'
+);
+select ok(
+  not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'questions' and column_name = 'explanation'
+  ),
+  'student-readable questions no longer expose explanation data'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'question_explanations_author_admin_manage'
+      and polrelid = 'public.question_explanations'::regclass),
+  'answer explanations are restricted to authors and administrators'
+);
+
 
 select ok(
   pg_get_expr(polqual, polrelid) like '%profiles%'
