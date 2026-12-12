@@ -71,6 +71,7 @@ export default function AdminUsersPanel() {
     {!supabase ? <p className="empty">اتصال Supabase پیکربندی نشده است.</p> :
       !userId ? <p className="empty">برای مدیریت کاربران وارد حساب مدیر شو.</p> :
       !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
+      <>
       <div className="admin-user-filters"><input aria-label="جست‌وجوی کاربر" placeholder="جست‌وجوی نام یا شناسه کاربر…" value={search} onChange={(event) => setSearch(event.target.value)} /><select aria-label="فیلتر نقش" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}><option value="all">همه نقش‌ها</option><option value="student">دانش‌آموز</option><option value="teacher">معلم</option><option value="counselor">مشاور</option><option value="parent">والد</option><option value="admin">مدیر</option></select><select aria-label="فیلتر پایه" value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}><option value="all">همه پایه‌ها</option>{Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={String(index + 1)}>پایه {index + 1}</option>)}</select><span>{visibleProfiles.length} نتیجه از {profiles.length} کاربر بارگذاری‌شده</span></div>
       <div className="admin-user-list">{visibleProfiles.map((profile) => {
         const userRoles = roles.filter((role) => role.user_id === profile.id).map((role) => role.role);
