@@ -12,7 +12,8 @@ export default function AdminSupportPanel() {
   const [replies, setReplies] = useState<TicketReply[]>([]);
   const [draft, setDraft] = useState("");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [statusFilter, setStatusFilter] = useState("all");
+  const [busy, setBusy] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
     if (!supabase) return;
@@ -44,7 +45,18 @@ export default function AdminSupportPanel() {
       .then(({ data, error }) => { if (error) setMessage(error.message); else setReplies(data ?? []); });
   }, [selected, allowed, tickets]);
 
-  const visibleTickets = tickets.filter((ticket) => statusFilter === "all" || ticket.status === statusFilter);\n\n  async function updateTicketStatus(nextStatus: string) {\n    if (!supabase || !selected) return;\n    setBusy(true); setMessage("");\n    const { error } = await supabase.from("support_tickets").update({ status: nextStatus }).eq("id", selected);\n    if (error) setMessage("تغییر وضعیت انجام نشد: " + error.message);\n    else { setTickets((items) => items.map((ticket) => ticket.id === selected ? { ...ticket, status: nextStatus } : ticket)); setMessage("وضعیت تیکت به‌روزرسانی شد."); }\n    setBusy(false);\n  }\n\n  async function sendReply(event: FormEvent<HTMLFormElement>) {
+  const visibleTickets = tickets.filter((ticket) => statusFilter === "all" || ticket.status === statusFilter);
+
+  async function updateTicketStatus(nextStatus: string) {
+    if (!supabase || !selected) return;
+    setBusy(true); setMessage("");
+    const { error } = await supabase.from("support_tickets").update({ status: nextStatus }).eq("id", selected);
+    if (error) setMessage("تغییر وضعیت انجام نشد: " + error.message);
+    else { setTickets((items) => items.map((ticket) => ticket.id === selected ? { ...ticket, status: nextStatus } : ticket)); setMessage("وضعیت تیکت به‌روزرسانی شد."); }
+    setBusy(false);
+  }
+
+  async function sendReply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !userId || !selected || !draft.trim()) return;
     setBusy(true); setMessage("");
@@ -75,7 +87,8 @@ export default function AdminSupportPanel() {
         )}</div>
         <div className="support-thread">
           {tickets.find((ticket) => ticket.id === selected) ? <>
-            <h3>{tickets.find((ticket) => ticket.id === selected)?.subject}</h3>\n            <label className="support-status-filter">وضعیت تیکت<select value={tickets.find((ticket) => ticket.id === selected)?.status ?? "open"} disabled={busy} onChange={(e) => void updateTicketStatus(e.target.value)}><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر پاسخ کاربر</option><option value="resolved">حل‌شده</option><option value="closed">بسته‌شده</option></select></label>
+            <h3>{tickets.find((ticket) => ticket.id === selected)?.subject}</h3>
+            <label className="support-status-filter">وضعیت تیکت<select value={tickets.find((ticket) => ticket.id === selected)?.status ?? "open"} disabled={busy} onChange={(e) => void updateTicketStatus(e.target.value)}><option value="open">باز</option><option value="in_progress">در حال بررسی</option><option value="waiting_user">منتظر پاسخ کاربر</option><option value="resolved">حل‌شده</option><option value="closed">بسته‌شده</option></select></label>
             <p>{tickets.find((ticket) => ticket.id === selected)?.initial_message}</p>
             {replies.map((reply) => <article className={reply.is_staff_reply ? "support-reply staff" : "support-reply"} key={reply.id}>
               <strong>{reply.is_staff_reply ? "پشتیبانی" : "کاربر"}</strong><p>{reply.message}</p><time>{new Date(reply.created_at).toLocaleString("fa-IR")}</time>
