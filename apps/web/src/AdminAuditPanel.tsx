@@ -58,6 +58,7 @@ export default function AdminAuditPanel() {
           <small>{JSON.stringify(event.metadata)}</small>
         </article>
       )}</div>
+      </>
     }
     {message && <p className="account-message" role="status">{message}</p>}
   </section>;
