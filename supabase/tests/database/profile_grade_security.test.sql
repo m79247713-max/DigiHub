@@ -29,7 +29,7 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '95000000-0000-0000-0000-000000000002', true);
 select lives_ok(
-  $$select public.admin_set_user_grade('95000000-0000-0000-0000-000000000001', 10)$$,
+  $$select public.admin_set_user_grade('95000000-0000-0000-0000-000000000001', 10::smallint)$$,
   'admin can reassign a user grade through the audited RPC'
 );
 
