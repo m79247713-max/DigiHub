@@ -71,12 +71,11 @@ select lives_ok(
   'student can submit own active attempt through the protected RPC'
 );
 
-select is((with changed as (
-  update public.exam_attempt_answers set answer_payload = '{"selected":"B"}'::jsonb
-  where attempt_id = '94000000-0000-0000-0000-000000000031'
-  returning 1
-) select count(*)::integer from changed), 0,
-  'student cannot change answers after submission');
+update public.exam_attempt_answers set answer_payload = '{"selected":"B"}'::jsonb
+where attempt_id = '94000000-0000-0000-0000-000000000031';
+select is((select answer_payload from public.exam_attempt_answers
+  where attempt_id = '94000000-0000-0000-0000-000000000031'),
+  '{"selected":"A"}'::jsonb, 'student cannot change answers after submission');
 
 reset role;
 select * from finish();
