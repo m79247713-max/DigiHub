@@ -49,6 +49,7 @@ export default function AdminAuditPanel() {
     {!supabase ? <p className="empty">اتصال Supabase پیکربندی نشده است.</p> :
       !userId ? <p className="empty">برای مشاهده گزارش وارد حساب مدیر شو.</p> :
       !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
+      <>
       <div className="admin-audit-filters"><select aria-label="فیلتر نوع رویداد" value={filter} onChange={(event) => setFilter(event.target.value)}><option value="all">همه رویدادها</option><option value="role.">تغییر نقش‌ها</option><option value="content.">بررسی محتوا</option></select><span>{visibleEvents.length} رویداد</span></div><div className="audit-list">{visibleEvents.map((event) =>
         <article className="audit-item" key={event.id}>
           <div><strong>{event.action}</strong><span>{event.target_type} · {event.target_id || "—"}</span></div>
