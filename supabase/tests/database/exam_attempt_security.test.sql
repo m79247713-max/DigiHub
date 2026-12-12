@@ -67,7 +67,7 @@ values (
 );
 
 select lives_ok(
-  $select public.submit_exam_attempt('94000000-0000-0000-0000-000000000031')$,
+  $q$select public.submit_exam_attempt('94000000-0000-0000-0000-000000000031')$q$,
   'student can submit own active attempt through the protected RPC'
 );
 select is((select status from public.exam_attempts where id = '94000000-0000-0000-0000-000000000031'),
