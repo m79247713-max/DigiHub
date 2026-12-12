@@ -36,3 +36,20 @@ Never place a Supabase service-role/secret key, database password, signing secre
 ## Build and verification
 
 The GitHub Actions workflow in `.github/workflows/ci.yml` checks the web typecheck/production build, Android debug APK build, and local Supabase migrations/pgTAP tests. A successful CI run verifies compilation and database tests; it does not replace hands-on acceptance testing on Android devices and browsers.
+
+## Public Web deployment (GitHub Pages)
+
+The Vite production build is configured for the repository site path `/DigiHub/`. The GitHub Actions workflow also builds and uploads the Pages artifact, then deploys it automatically only after changes are pushed to `main`.
+
+Before the first public deployment:
+
+1. In GitHub repository **Settings → Pages**, select **GitHub Actions** as the build and deployment source.
+2. In **Settings → Secrets and variables → Actions**, add:
+   - `VITE_SUPABASE_URL`: the Supabase project URL.
+   - `VITE_SUPABASE_ANON_KEY`: the public anon/publishable key. Never use a service-role key.
+3. Merge the reviewed changes to `main`. The deployment workflow is deliberately gated to pushes to `main`; pull requests build and validate the site but do not publish it.
+4. The expected project-site URL is `https://m79247713-max.github.io/DigiHub/`, subject to GitHub Pages being enabled for this repository.
+5. After the first deployment, add the exact public site URL (and any required auth callback/return paths) to Supabase **Authentication → URL Configuration → Redirect URLs**. Keep the Supabase OAuth provider callback endpoint registered with Google; do not replace it with the Pages URL.
+6. Verify email and Google sign-in from a second device and a private browser session.
+
+GitHub Pages hosts only the static web client. Supabase continues to provide authentication, database and storage. The deployment workflow does not apply production migrations or change Supabase project settings. A green build alone does not mean OAuth redirects or public hosting have been configured.
