@@ -509,3 +509,26 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .admin-user-filters input{flex:1;min-width:220px}
 .admin-user-filters span,.admin-audit-filters span{color:#a8bdd5;font-size:12px}
 .admin-user-filters select option,.admin-audit-filters select option{color:#17263d;background:#fff}
+
+/* Admin and teacher workflow refinements */
+.admin-load-more {
+  display: block;
+  margin: 18px auto 4px;
+  padding: 11px 18px;
+  border: 1px solid #51477f;
+  border-radius: 10px;
+  color: #f4f3ff;
+  background: #29234f;
+  cursor: pointer;
+}
+.admin-load-more:disabled { opacity: .6; cursor: wait; }
+.teacher-review-note {
+  margin: 8px 0 0;
+  padding: 9px 11px;
+  border-inline-start: 3px solid #d39a55;
+  border-radius: 7px;
+  color: #f0d7b6;
+  background: rgba(211, 154, 85, .1);
+  line-height: 1.8;
+  font-size: 13px;
+}
