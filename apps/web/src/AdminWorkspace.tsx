@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabaseClient";
+import { DIGIHUB_LOGO_DATA } from "./digihubLogo";
 import AdminReviewPanel from "./AdminReviewPanel";
 import AdminUsersPanel from "./AdminUsersPanel";
 import AdminSupportPanel from "./AdminSupportPanel";
@@ -104,7 +105,7 @@ export default function AdminWorkspace({ onExit }: { onExit: () => void }) {
     <div className="admin-workspace" dir="rtl">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark">D</span>
+          <img className="admin-brand-logo" src={DIGIHUB_LOGO_DATA} alt="نشان اصلی DigiHub" />
           <span><strong>DigiHub</strong><small>مرکز مدیریت سامانه</small></span>
         </div>
 
