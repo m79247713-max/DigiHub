@@ -37,6 +37,7 @@ export default function AdminUsersPanel() {
       const [profileResult, roleResult, submissionResult] = await Promise.all([
         supabase!.from("profiles").select("id,display_name,grade,created_at").order("created_at", { ascending: false }).limit(100),
         supabase!.from("user_roles").select("user_id,role"),
+        supabase!.from("teacher_submissions").select("author_id,review_status"),
       ]);
       if (cancelled) return;
       if (profileResult.error || roleResult.error || submissionResult.error) { setMessage(profileResult.error?.message || roleResult.error?.message || submissionResult.error?.message || "خطا در دریافت کاربران"); return; }
