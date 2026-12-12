@@ -102,6 +102,41 @@ create trigger guard_published_exam_question_write_trigger
 before insert or update or delete on public.exam_questions
 for each row execute function public.guard_published_exam_question_write();
 
+
+create or replace function public.guard_published_exam_question_content()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if exists (
+    select 1
+    from public.exam_questions eq
+    join public.exams e on e.id = eq.exam_id
+    where eq.question_id = old.id
+      and e.state in ('published', 'closed')
+  ) and (
+    new.author_id is distinct from old.author_id
+    or new.subject is distinct from old.subject
+    or new.grade is distinct from old.grade
+    or new.chapter is distinct from old.chapter
+    or new.topic is distinct from old.topic
+    or new.difficulty is distinct from old.difficulty
+    or new.question_type is distinct from old.question_type
+    or new.stem is distinct from old.stem
+    or new.publication_state is distinct from old.publication_state
+  ) then
+    raise exception 'Question content used by a published or closed exam is immutable';
+  end if;
+  return new;
+end;
+$;
+
+create trigger guard_published_exam_question_content_trigger
+before update on public.questions
+for each row execute function public.guard_published_exam_question_content();
+
 create or replace function public.guard_published_exam_answer_key_write()
 returns trigger
 language plpgsql
@@ -149,3 +184,4 @@ comment on function public.guard_published_exam_answer_key_write() is
 revoke all on function public.guard_exam_state_transition() from public, anon, authenticated;
 revoke all on function public.guard_published_exam_question_write() from public, anon, authenticated;
 revoke all on function public.guard_published_exam_answer_key_write() from public, anon, authenticated;
+revoke all on function public.guard_published_exam_question_content() from public, anon, authenticated;
