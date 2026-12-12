@@ -1,6 +1,6 @@
 begin;
 
-select plan(54);
+select plan(59);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,42 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'exams_author_update'
+      and polrelid = 'public.exams'::regclass
+      and pg_get_expr(polqual, polrelid) like '%draft%'
+      and pg_get_expr(polwithcheck, polrelid) like '%scheduled%'),
+  'teachers can edit exams only while they are draft or scheduled'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_exam_state_transition_trigger'
+      and tgrelid = 'public.exams'::regclass and not tgisinternal),
+  'published and closed exam state transitions are guarded'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_published_exam_question_write_trigger'
+      and tgrelid = 'public.exam_questions'::regclass and not tgisinternal),
+  'exam question membership is frozen after publication'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_published_exam_answer_key_write_trigger'
+      and tgrelid = 'public.question_answer_keys'::regclass and not tgisinternal),
+  'answer keys used by published exams are frozen'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'exam_questions_staff_manage'
+      and polrelid = 'public.exam_questions'::regclass
+      and pg_get_expr(polqual, polrelid) like '%draft%'
+      and pg_get_expr(polqual, polrelid) like '%scheduled%'),
+  'staff can manage exam questions only before publication'
+);
+
 
 select ok(
   exists (select 1 from pg_policy
