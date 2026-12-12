@@ -55,7 +55,7 @@ export default function TeacherPanel() {
     const { data, error } = await supabase.from("teacher_submissions").insert({
       author_id: userId, content_kind: kind, title: title.trim(),
       payload: { text: contentText.trim() }, review_status: "pending",
-    }).select("id,title,content_kind,review_status,created_at").single();
+    }).select("id,title,content_kind,review_status,review_note,created_at").single();
     if (error) setMessage(error.message);
     else { setSubmissions((items) => [data, ...items]); setTitle(""); setContentText(""); setMessage("محتوا برای بررسی مدیر ارسال شد."); }
     setBusy(false);
@@ -76,7 +76,7 @@ export default function TeacherPanel() {
       uploader_id: userId, title: libraryTitle.trim(), description: libraryDescription.trim(),
       resource_type: libraryFile.type === "application/pdf" ? "pdf" : "document",
       object_path: objectPath, subject: librarySubject.trim(), grade: Number(libraryGrade), review_status: "pending",
-    }).select("id,title,subject,review_status,created_at").single();
+    }).select("id,title,subject,review_status,review_note,created_at").single();
     if (error) {
       await supabase.storage.from("digihub-library").remove([objectPath]);
       setMessage(error.message);
