@@ -74,11 +74,22 @@ set search_path = ''
 as $$
 declare
   v_exam_id uuid;
-  v_state public.exam_state;
+  v_old_exam_id uuid;
 begin
-  v_exam_id := case when tg_op = 'DELETE' then old.exam_id else new.exam_id end;
-  select state into v_state from public.exams where id = v_exam_id;
-  if v_state is distinct from 'draft' and v_state is distinct from 'scheduled' then
+  if tg_op = 'DELETE' then
+    v_exam_id := old.exam_id;
+  else
+    v_exam_id := new.exam_id;
+  end if;
+  if tg_op = 'UPDATE' then
+    v_old_exam_id := old.exam_id;
+  end if;
+
+  if exists (
+    select 1 from public.exams
+    where id in (v_exam_id, v_old_exam_id)
+      and state not in ('draft', 'scheduled')
+  ) then
     raise exception 'Questions of a published or closed exam cannot be changed';
   end if;
   if tg_op = 'DELETE' then return old; end if;
@@ -97,13 +108,22 @@ set search_path = ''
 as $$
 declare
   v_question_id uuid;
+  v_old_question_id uuid;
 begin
-  v_question_id := case when tg_op = 'DELETE' then old.question_id else new.question_id end;
+  if tg_op = 'DELETE' then
+    v_question_id := old.question_id;
+  else
+    v_question_id := new.question_id;
+  end if;
+  if tg_op = 'UPDATE' then
+    v_old_question_id := old.question_id;
+  end if;
+
   if exists (
     select 1
     from public.exam_questions eq
     join public.exams e on e.id = eq.exam_id
-    where eq.question_id = v_question_id
+    where eq.question_id in (v_question_id, v_old_question_id)
       and e.state in ('published', 'closed')
   ) then
     raise exception 'Answer keys used by a published or closed exam are immutable';
