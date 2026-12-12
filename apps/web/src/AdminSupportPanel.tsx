@@ -79,6 +79,7 @@ export default function AdminSupportPanel() {
     {!supabase ? <p className="empty">اتصال Supabase هنوز پیکربندی نشده است.</p> :
       !userId ? <p className="empty">برای دسترسی به صف پشتیبانی وارد حساب مدیر شو.</p> :
       !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
+      <>
       <label className="support-status-filter">فیلتر وضعیت تیکت
         <select value={statusFilter} onChange={(event) => {
           const next = event.target.value;
@@ -110,6 +111,7 @@ export default function AdminSupportPanel() {
           </> : <p className="empty">تیکت بازی وجود ندارد.</p>}
         </div>
       </div>
+      </>
     }
     {message && <p className="account-message" role="status">{message}</p>}
   </section>;
