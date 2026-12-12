@@ -28,10 +28,11 @@ export default function AccountPanel() {
   async function signInWithGoogle() {
     setBusy(true);
     setMessage("");
+    const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).toString();
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin,
+        redirectTo,
         queryParams: { access_type: "online", prompt: "select_account" },
       },
     });
