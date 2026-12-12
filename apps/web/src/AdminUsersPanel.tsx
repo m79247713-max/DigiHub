@@ -13,6 +13,7 @@ export default function AdminUsersPanel() {
   const [roles, setRoles] = useState<RoleRow[]>([]);
   const [submissionCounts, setSubmissionCounts] = useState<Record<string, SubmissionCounts>>({});
   const [choices, setChoices] = useState<Record<string, AppRole>>({});
+  const [gradeChoices, setGradeChoices] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
   const [search, setSearch] = useState("");
@@ -76,6 +77,20 @@ export default function AdminUsersPanel() {
     setLoadingMore(false);
   }
 
+  async function changeGrade(targetId: string, currentGrade: number | null) {
+    if (!supabase) return;
+    const grade = Number(gradeChoices[targetId] ?? currentGrade ?? 9);
+    if (!Number.isInteger(grade) || grade < 1 || grade > 12) return;
+    setBusy(targetId); setMessage("");
+    const { error } = await supabase.rpc("admin_set_user_grade", { _user_id: targetId, _grade: grade });
+    if (error) setMessage(error.message);
+    else {
+      setProfiles((items) => items.map((item) => item.id === targetId ? { ...item, grade } : item));
+      setMessage("پایه تحصیلی کاربر تغییر کرد و در گزارش حسابرسی ثبت شد.");
+    }
+    setBusy("");
+  }
+
   async function changeRole(targetId: string, grant: boolean) {
     if (!supabase) return;
     setBusy(targetId); setMessage("");
@@ -104,6 +119,10 @@ export default function AdminUsersPanel() {
         return <article className="admin-user" key={profile.id}>
           <div><strong>{profile.display_name || "کاربر بدون نام"}</strong><span>پایه {profile.grade ?? "—"} · {userRoles.join("، ") || "بدون نقش"}</span>{userRoles.includes("teacher") && <small>ارسال‌ها: {submissionCounts[profile.id]?.submitted ?? 0} در انتظار · {submissionCounts[profile.id]?.approved ?? 0} تأیید · {submissionCounts[profile.id]?.rejected ?? 0} ردشده</small>}<small>{profile.id}</small></div>
           <div className="admin-user-actions">
+            <select value={gradeChoices[profile.id] ?? String(profile.grade ?? 9)} onChange={(event) => setGradeChoices((current) => ({ ...current, [profile.id]: event.target.value }))} aria-label="پایه تحصیلی کاربر">
+              {Array.from({ length: 12 }, (_, index) => <option key={index + 1} value={String(index + 1)}>پایه {index + 1}</option>)}
+            </select>
+            <button type="button" disabled={busy === profile.id} onClick={() => changeGrade(profile.id, profile.grade)}>ثبت پایه</button>
             <select value={selectedRole} onChange={(event) => setChoices((current) => ({ ...current, [profile.id]: event.target.value as AppRole }))} aria-label="نقش موردنظر">
               <option value="student">دانش‌آموز</option><option value="teacher">معلم</option><option value="counselor">مشاور</option><option value="parent">والد</option><option value="admin">مدیر</option>
             </select>
