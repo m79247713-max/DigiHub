@@ -1,6 +1,6 @@
 begin;
 
-select plan(34);
+select plan(39);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -85,6 +85,25 @@ select ok(
   has_function_privilege('authenticated', 'private.has_role(uuid, public.app_role)', 'EXECUTE'),
   'authenticated requests can use the private helper through validated wrappers and RLS'
 );
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure),
+  'private admin role implementation is SECURITY DEFINER'
+);
+select ok(
+  pg_get_functiondef('private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure) like '%pg_advisory_xact_lock%',
+  'final administrator revocation is transaction-serialized'
+);
+select ok(
+  pg_get_functiondef('private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure) like '%v_changed > 0%',
+  'role audit events are written only after an actual role change'
+);
+select ok(
+  exists (select 1 from pg_policy where polname = 'profiles_admin_read'),
+  'administrators can read profile display names for moderation'
+);
+select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
+select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
 
 
 select * from finish();
