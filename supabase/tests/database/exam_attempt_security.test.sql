@@ -26,7 +26,7 @@ insert into public.exams (id, author_id, title, state, opens_at, closes_at, dura
 values (
   '94000000-0000-0000-0000-000000000021',
   '94000000-0000-0000-0000-000000000002',
-  'Attempt security exam', 'published', now() - interval '1 minute', now() + interval '1 hour', 1800
+  'Attempt security exam', 'draft', now() - interval '1 minute', now() + interval '1 hour', 1800
 );
 
 insert into public.exam_questions (exam_id, question_id, position, points)
@@ -35,6 +35,9 @@ values (
   '94000000-0000-0000-0000-000000000011',
   0, 1
 );
+
+update public.exams set state = 'published'
+where id = '94000000-0000-0000-0000-000000000021';
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '94000000-0000-0000-0000-000000000001', true);
