@@ -126,19 +126,23 @@ select ok(
 
 
 select ok(
-  pg_get_expr(polqual, polrelid) like '%profiles%'
-    and pg_get_expr(polqual, polrelid) like '%grade%'
-  from pg_policy
-  where polname = 'questions_student_published_read'
-    and polrelid = 'public.questions'::regclass,
+  exists (
+    select 1 from pg_policy
+    where polname = 'questions_student_published_read'
+      and polrelid = 'public.questions'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'
+  ),
   'question reads enforce the authenticated profile grade in RLS'
 );
 select ok(
-  pg_get_expr(polqual, polrelid) like '%profiles%'
-    and pg_get_expr(polqual, polrelid) like '%grade%'
-  from pg_policy
-  where polname = 'library_approved_or_uploader_read'
-    and polrelid = 'public.library_resources'::regclass,
+  exists (
+    select 1 from pg_policy
+    where polname = 'library_approved_or_uploader_read'
+      and polrelid = 'public.library_resources'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'
+  ),
   'library reads enforce the authenticated profile grade in RLS'
 );
 
