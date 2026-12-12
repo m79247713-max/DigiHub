@@ -1,6 +1,6 @@
 begin;
 
-select plan(40);
+select plan(42);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,24 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  pg_get_expr(polqual, polrelid) like '%profiles%'
+    and pg_get_expr(polqual, polrelid) like '%grade%'
+  from pg_policy
+  where polname = 'questions_student_published_read'
+    and polrelid = 'public.questions'::regclass,
+  'question reads enforce the authenticated profile grade in RLS'
+);
+select ok(
+  pg_get_expr(polqual, polrelid) like '%profiles%'
+    and pg_get_expr(polqual, polrelid) like '%grade%'
+  from pg_policy
+  where polname = 'library_approved_or_uploader_read'
+    and polrelid = 'public.library_resources'::regclass,
+  'library reads enforce the authenticated profile grade in RLS'
+);
+
 
 
 select * from finish();
