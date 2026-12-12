@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "./supabaseClient";
 
-type Submission = { id: string; title: string; content_kind: string; review_status: string; created_at: string };
-type ResourceSubmission = { id: string; title: string; subject: string; review_status: string; created_at: string };
+type Submission = { id: string; title: string; content_kind: string; review_status: string; review_note: string | null; created_at: string };
+type ResourceSubmission = { id: string; title: string; subject: string; review_status: string; review_note: string | null; created_at: string };
 
 export default function TeacherPanel() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -36,8 +36,8 @@ export default function TeacherPanel() {
       if (!role.data) { setIsTeacher(false); setSubmissions([]); setLibraryUploads([]); return; }
       setIsTeacher(true);
       const [submissionResult, resourceResult] = await Promise.all([
-        supabase!.from("teacher_submissions").select("id,title,content_kind,review_status,created_at").eq("author_id", userId).order("created_at", { ascending: false }),
-        supabase!.from("library_resources").select("id,title,subject,review_status,created_at").eq("uploader_id", userId).order("created_at", { ascending: false }),
+        supabase!.from("teacher_submissions").select("id,title,content_kind,review_status,review_note,created_at").eq("author_id", userId).order("created_at", { ascending: false }),
+        supabase!.from("library_resources").select("id,title,subject,review_status,review_note,created_at").eq("uploader_id", userId).order("created_at", { ascending: false }),
       ]);
       if (cancelled) return;
       if (submissionResult.error || resourceResult.error) setMessage(submissionResult.error?.message || resourceResult.error?.message || "خطا در دریافت ارسال‌ها");
@@ -113,11 +113,11 @@ export default function TeacherPanel() {
         </form>
         <h3>فایل‌های ارسالی من</h3>
         <div className="teacher-submissions">{libraryUploads.map((item) =>
-          <article className="teacher-submission" key={item.id}><strong>{item.title}</strong><span>{item.subject || "عمومی"} · {item.review_status} · {new Date(item.created_at).toLocaleDateString("fa-IR")}</span></article>
+          <article className="teacher-submission" key={item.id}><strong>{item.title}</strong><span>{item.subject || "عمومی"} · {item.review_status} · {new Date(item.created_at).toLocaleDateString("fa-IR")}</span>{item.review_status === "rejected" && item.review_note && <p className="teacher-review-note">دلیل رد: {item.review_note}</p>}</article>
         )}</div>
         <h3>ارسال‌های متنی من</h3>
         <div className="teacher-submissions">{submissions.map((item) =>
-          <article className="teacher-submission" key={item.id}><strong>{item.title}</strong><span>{item.content_kind} · {item.review_status} · {new Date(item.created_at).toLocaleDateString("fa-IR")}</span></article>
+          <article className="teacher-submission" key={item.id}><strong>{item.title}</strong><span>{item.content_kind} · {item.review_status} · {new Date(item.created_at).toLocaleDateString("fa-IR")}</span>{item.review_status === "rejected" && item.review_note && <p className="teacher-review-note">دلیل رد: {item.review_note}</p>}</article>
         )}</div>
       </>
     }
