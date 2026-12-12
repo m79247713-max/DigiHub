@@ -7,6 +7,7 @@ type ReadyResource = Resource & { openUrl?: string };
 export default function LibraryPanel() {
   const [userId, setUserId] = useState<string | null>(null);
   const [resources, setResources] = useState<ReadyResource[]>([]);
+  const [studentGrade, setStudentGrade] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
 
@@ -21,9 +22,15 @@ export default function LibraryPanel() {
     if (!supabase || !userId) { setResources([]); return; }
     let cancelled = false;
     async function load() {
-      const { data, error } = await supabase!.from("library_resources")
+      const { data: profile } = await supabase!.from("profiles").select("grade").eq("id", userId).maybeSingle();
+      if (cancelled) return;
+      const grade = profile?.grade ?? null;
+      setStudentGrade(grade);
+      let resourceQuery = supabase!.from("library_resources")
         .select("id,title,description,resource_type,object_path,external_url,subject,grade,created_at")
         .eq("review_status", "approved").order("created_at", { ascending: false });
+      if (grade !== null) resourceQuery = resourceQuery.or(`grade.is.null,grade.eq.${grade}`);
+      const { data, error } = await resourceQuery;
       if (cancelled) return;
       if (error) { setMessage(error.message); return; }
       const ready = await Promise.all((data ?? []).map(async (resource) => {
@@ -46,7 +53,7 @@ export default function LibraryPanel() {
   ), [resources, search]);
 
   return <section id="library" className="library-card">
-    <div className="planner-heading"><div><h2>کتابخانه آموزشی</h2><p>جزوه‌ها و منابعی که بررسی و تأیید شده‌اند</p></div><span className="progress">{resources.length} منبع</span></div>
+    <div className="planner-heading"><div><h2>کتابخانه آموزشی</h2><p>جزوه‌ها و منابعی که بررسی و تأیید شده‌اند</p></div><span className="progress">{resources.length} منبع{studentGrade !== null ? ` · پایه ${studentGrade}` : ""}</span></div>
     {!supabase ? <p className="empty">برای دریافت منابع، اتصال Supabase پیکربندی شود.</p> :
       !userId ? <p className="empty">برای مشاهده منابع وارد حساب کاربری شو.</p> :
       <>
