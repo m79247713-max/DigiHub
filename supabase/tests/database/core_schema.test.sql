@@ -1,6 +1,6 @@
 begin;
 
-select plan(39);
+select plan(40);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
