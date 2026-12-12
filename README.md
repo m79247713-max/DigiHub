@@ -39,7 +39,7 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` checks the web typeche
 
 ## Public Web deployment (GitHub Pages)
 
-The Vite production build is configured for the repository site path `/DigiHub/`. The GitHub Actions workflow also builds and uploads the Pages artifact, then deploys it automatically only after changes are pushed to `main`.
+The Vite production build is configured for the repository site path `/DigiHub/`. The GitHub Actions workflow also builds and uploads the Pages artifact, then makes the Pages artifact available. Public deployment is a deliberate manual action from GitHub Actions after the production backend is ready.
 
 Before the first public deployment:
 
@@ -47,7 +47,7 @@ Before the first public deployment:
 2. In **Settings → Secrets and variables → Actions**, add:
    - `VITE_SUPABASE_URL`: the Supabase project URL.
    - `VITE_SUPABASE_ANON_KEY`: the public anon/publishable key. Never use a service-role key.
-3. Merge the reviewed changes to `main`. The deployment workflow is deliberately gated to pushes to `main`; pull requests build and validate the site but do not publish it.
+3. Merge the reviewed changes to `main`. The deployment job is deliberately gated to a manual `workflow_dispatch` run on `main`; pull requests and ordinary pushes build and validate the site but do not publish it.
 4. The expected project-site URL is `https://m79247713-max.github.io/DigiHub/`, subject to GitHub Pages being enabled for this repository.
 5. After the first deployment, add the exact public site URL (and any required auth callback/return paths) to Supabase **Authentication → URL Configuration → Redirect URLs**. Keep the Supabase OAuth provider callback endpoint registered with Google; do not replace it with the Pages URL.
 6. Verify email and Google sign-in from a second device and a private browser session.
