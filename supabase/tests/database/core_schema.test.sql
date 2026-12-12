@@ -1,6 +1,6 @@
 begin;
 
-select plan(52);
+select plan(54);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,23 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'digihub_library_approved_or_owner_read'
+      and polrelid = 'storage.objects'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'),
+  'private library object reads enforce the profile grade'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'digihub_library_approved_or_owner_read'
+      and polrelid = 'storage.objects'::regclass
+      and pg_get_expr(polqual, polrelid) like '%review_status%'),
+  'private library object reads require approved resource status for students'
+);
+
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.question_answer_keys'::regclass),
