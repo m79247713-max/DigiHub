@@ -87,6 +87,8 @@ export default function AdminUsersPanel() {
           </div>
         </article>;
       })}</div>
+      {visibleProfiles.length === 0 && <p className="empty">کاربری با این فیلترها پیدا نشد.</p>}
+      </>
     }
     {message && <p className="account-message" role="status">{message}</p>}
   </section>;
