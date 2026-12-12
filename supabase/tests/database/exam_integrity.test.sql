@@ -29,7 +29,7 @@ insert into public.exams (id, author_id, title, state, opens_at, closes_at, dura
 values (
   '92000000-0000-0000-0000-000000000021',
   '92000000-0000-0000-0000-000000000001',
-  'آزمون قفل‌شده', 'published', now() - interval '1 minute', now() + interval '1 hour', 1800
+  'آزمون قفل‌شده', 'draft', now() - interval '1 minute', now() + interval '1 hour', 1800
 );
 
 insert into public.exam_questions (exam_id, question_id, position, points)
@@ -38,6 +38,9 @@ values (
   '92000000-0000-0000-0000-000000000011',
   0, 1
 );
+
+update public.exams set state = 'published'
+where id = '92000000-0000-0000-0000-000000000021';
 
 select throws_ok(
   $$update public.exams set title = 'عنوان دستکاری‌شده' where id = '92000000-0000-0000-0000-000000000021'$$,
