@@ -108,7 +108,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if exists (
     select 1
@@ -131,7 +131,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 create trigger guard_published_exam_question_content_trigger
 before update on public.questions
 for each row execute function public.guard_published_exam_question_content();
