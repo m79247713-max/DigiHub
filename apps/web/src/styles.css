@@ -502,3 +502,10 @@ html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 .admin-module-page .admin-review-detail h3,.admin-module-page .admin-review-detail p,.admin-module-page .admin-review-decision label{color:#17263d}
 .support-status-filter{display:grid;gap:6px;margin:8px 0 12px;color:#a8bdd5;font-size:12px}
 .support-status-filter select{min-height:38px;padding:8px;border:1px solid #304967;border-radius:9px;color:#f2f6ff;background:#09182b;font:inherit}
+
+
+.admin-user-filters,.admin-audit-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0}
+.admin-user-filters input,.admin-user-filters select,.admin-audit-filters select{min-height:40px;padding:8px 11px;border:1px solid #304967;border-radius:9px;color:#f2f6ff;background:#09182b;font:inherit}
+.admin-user-filters input{flex:1;min-width:220px}
+.admin-user-filters span,.admin-audit-filters span{color:#a8bdd5;font-size:12px}
+.admin-user-filters select option,.admin-audit-filters select option{color:#17263d;background:#fff}
