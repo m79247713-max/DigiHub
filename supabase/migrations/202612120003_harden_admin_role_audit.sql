@@ -1,5 +1,6 @@
--- Serialize administrator-role revocations and audit only real changes.
-create or replace function public.admin_set_user_role(_user_id uuid, _role public.app_role, _grant boolean)
+-- Harden the private privileged implementation while preserving the public
+-- SECURITY INVOKER wrapper defined in 202611290012_private_definer_functions.sql.
+create or replace function private.admin_set_user_role(_user_id uuid, _role public.app_role, _grant boolean)
 returns void
 language plpgsql
 security definer
@@ -9,12 +10,16 @@ declare
   v_admin_count bigint;
   v_changed bigint;
 begin
-  if not public.has_role(auth.uid(), 'admin') then
-    raise exception 'Administrator role required';
+  if auth.uid() is null or not private.has_role(auth.uid(), 'admin') then
+    raise exception 'Administrator role required' using errcode = '42501';
+  end if;
+
+  if _user_id is null or _role is null or _grant is null then
+    raise exception 'User, role and grant flag are required' using errcode = '22004';
   end if;
 
   if not _grant and _role = 'admin' then
-    -- All final-admin checks take the same transaction-scoped lock.
+    -- Serialize all final-admin checks and revocations in this transaction.
     perform pg_advisory_xact_lock(hashtextextended('digihub-final-admin-role-guard', 0));
     select count(*) into v_admin_count
     from public.user_roles
@@ -48,5 +53,8 @@ begin
 end;
 $$;
 
-comment on function public.admin_set_user_role(uuid, public.app_role, boolean) is
-  'Admin-only audited role provisioning. Serializes final-admin revocation checks and records only actual role changes.';
+revoke all on function private.admin_set_user_role(uuid, public.app_role, boolean) from public, anon;
+grant execute on function private.admin_set_user_role(uuid, public.app_role, boolean) to authenticated;
+
+comment on function private.admin_set_user_role(uuid, public.app_role, boolean) is
+  'Private admin-only role operation. Serializes final-admin revocation checks and audits only actual changes.';
