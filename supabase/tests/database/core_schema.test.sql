@@ -1,6 +1,6 @@
 begin;
 
-select plan(34);
+select plan(64);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -85,6 +85,185 @@ select ok(
   has_function_privilege('authenticated', 'private.has_role(uuid, public.app_role)', 'EXECUTE'),
   'authenticated requests can use the private helper through validated wrappers and RLS'
 );
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure),
+  'private admin role implementation is SECURITY DEFINER'
+);
+select ok(
+  pg_get_functiondef('private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure) like '%pg_advisory_xact_lock%',
+  'final administrator revocation is transaction-serialized'
+);
+select ok(
+  pg_get_functiondef('private.admin_set_user_role(uuid, public.app_role, boolean)'::regprocedure) like '%v_changed > 0%',
+  'role audit events are written only after an actual role change'
+);
+select ok(
+  exists (select 1 from pg_policy where polname = 'profiles_admin_read'),
+  'administrators can read profile display names for moderation'
+);
+select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
+select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_question_content()'::regprocedure)
+    and exists (select 1 from pg_trigger
+      where tgname = 'guard_published_exam_question_content_trigger'
+        and tgrelid = 'public.questions'::regclass and not tgisinternal),
+  'question content used by published exams is protected by a privileged trigger'
+);
+
+
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_question_write()'::regprocedure),
+  'exam-question integrity trigger uses a privileged database check'
+);
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.guard_published_exam_answer_key_write()'::regprocedure),
+  'answer-key integrity trigger checks across row-security boundaries'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.guard_published_exam_question_write()', 'EXECUTE'),
+  'authenticated clients cannot execute the exam-question trigger function'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.guard_published_exam_answer_key_write()', 'EXECUTE'),
+  'authenticated clients cannot execute the answer-key trigger function'
+);
+
+
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'exams_author_update'
+      and polrelid = 'public.exams'::regclass
+      and pg_get_expr(polqual, polrelid) like '%draft%'
+      and pg_get_expr(polwithcheck, polrelid) like '%scheduled%'),
+  'teachers can edit exams only while they are draft or scheduled'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_exam_state_transition_trigger'
+      and tgrelid = 'public.exams'::regclass and not tgisinternal),
+  'published and closed exam state transitions are guarded'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_published_exam_question_write_trigger'
+      and tgrelid = 'public.exam_questions'::regclass and not tgisinternal),
+  'exam question membership is frozen after publication'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_published_exam_answer_key_write_trigger'
+      and tgrelid = 'public.question_answer_keys'::regclass and not tgisinternal),
+  'answer keys used by published exams are frozen'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'exam_questions_staff_manage'
+      and polrelid = 'public.exam_questions'::regclass
+      and pg_get_expr(polqual, polrelid) like '%draft%'
+      and pg_get_expr(polqual, polrelid) like '%scheduled%'),
+  'staff can manage exam questions only before publication'
+);
+
+
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'digihub_library_approved_or_owner_read'
+      and polrelid = 'storage.objects'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'),
+  'private library object reads enforce the profile grade'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'digihub_library_approved_or_owner_read'
+      and polrelid = 'storage.objects'::regclass
+      and pg_get_expr(polqual, polrelid) like '%review_status%'),
+  'private library object reads require approved resource status for students'
+);
+
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.question_answer_keys'::regclass),
+  'answer keys have row-level security enabled'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'answer_keys_question_owner_or_admin'
+      and polrelid = 'public.question_answer_keys'::regclass),
+  'answer keys are restricted to question authors and administrators'
+);
+select ok(
+  not exists (select 1 from pg_policy
+    where polrelid = 'public.exam_attempts'::regclass and polcmd = 'w'),
+  'students cannot directly update exam attempt scores or status'
+);
+select ok(
+  not exists (select 1 from pg_policy
+    where polrelid = 'public.exam_attempts'::regclass and polcmd = 'd'),
+  'students cannot delete exam attempt records'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'attempt_answers_student_insert_own'
+      and polrelid = 'public.exam_attempt_answers'::regclass)
+    and exists (select 1 from pg_policy
+    where polname = 'attempt_answers_student_update_own'
+      and polrelid = 'public.exam_attempt_answers'::regclass),
+  'answer writes require the active-attempt RLS policies'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_exam_answer_write_trigger'
+      and tgrelid = 'public.exam_attempt_answers'::regclass
+      and not tgisinternal),
+  'exam answers are guarded by a server-side trigger'
+);
+
+
+select has_table('public', 'question_explanations', 'answer explanations are stored separately');
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.question_explanations'::regclass),
+  'answer explanations have row-level security enabled'
+);
+select ok(
+  not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'questions' and column_name = 'explanation'
+  ),
+  'student-readable questions no longer expose explanation data'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'question_explanations_author_admin_manage'
+      and polrelid = 'public.question_explanations'::regclass),
+  'answer explanations are restricted to authors and administrators'
+);
+
+
+select ok(
+  exists (
+    select 1 from pg_policy
+    where polname = 'questions_student_published_read'
+      and polrelid = 'public.questions'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'
+  ),
+  'question reads enforce the authenticated profile grade in RLS'
+);
+select ok(
+  exists (
+    select 1 from pg_policy
+    where polname = 'library_approved_or_uploader_read'
+      and polrelid = 'public.library_resources'::regclass
+      and pg_get_expr(polqual, polrelid) like '%profiles%'
+      and pg_get_expr(polqual, polrelid) like '%grade%'
+  ),
+  'library reads enforce the authenticated profile grade in RLS'
+);
+
 
 
 select * from finish();
