@@ -1,6 +1,6 @@
 begin;
 
-select plan(46);
+select plan(52);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'user_roles', 'role assignments table exists');
@@ -104,6 +104,44 @@ select ok(
 );
 select has_column('public', 'questions', 'review_note', 'questions store moderator feedback');
 select has_column('public', 'library_resources', 'review_note', 'library resources store moderator feedback');
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.question_answer_keys'::regclass),
+  'answer keys have row-level security enabled'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'answer_keys_question_owner_or_admin'
+      and polrelid = 'public.question_answer_keys'::regclass),
+  'answer keys are restricted to question authors and administrators'
+);
+select ok(
+  not exists (select 1 from pg_policy
+    where polrelid = 'public.exam_attempts'::regclass and cmd = 'w'),
+  'students cannot directly update exam attempt scores or status'
+);
+select ok(
+  not exists (select 1 from pg_policy
+    where polrelid = 'public.exam_attempts'::regclass and cmd = 'd'),
+  'students cannot delete exam attempt records'
+);
+select ok(
+  exists (select 1 from pg_policy
+    where polname = 'attempt_answers_student_insert_own'
+      and polrelid = 'public.exam_attempt_answers'::regclass)
+    and exists (select 1 from pg_policy
+    where polname = 'attempt_answers_student_update_own'
+      and polrelid = 'public.exam_attempt_answers'::regclass),
+  'answer writes require the active-attempt RLS policies'
+);
+select ok(
+  exists (select 1 from pg_trigger
+    where tgname = 'guard_exam_answer_write_trigger'
+      and tgrelid = 'public.exam_attempt_answers'::regclass
+      and not tgisinternal),
+  'exam answers are guarded by a server-side trigger'
+);
+
 
 select has_table('public', 'question_explanations', 'answer explanations are stored separately');
 select ok(
