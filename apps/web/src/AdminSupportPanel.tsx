@@ -80,7 +80,7 @@ export default function AdminSupportPanel() {
       !userId ? <p className="empty">برای دسترسی به صف پشتیبانی وارد حساب مدیر شو.</p> :
       !allowed ? <p className="empty">این حساب دسترسی مدیر ندارد.</p> :
       <div className="support-layout">
-        <div className="support-ticket-list">{tickets.map((ticket) =>
+        <div className="support-ticket-list">{visibleTickets.map((ticket) =>
           <button type="button" className={selected === ticket.id ? "support-ticket selected" : "support-ticket"} key={ticket.id} onClick={() => setSelected(ticket.id)}>
             <strong>{ticket.subject}</strong><span>{ticket.status} · {new Date(ticket.created_at).toLocaleDateString("fa-IR")}</span>
           </button>
